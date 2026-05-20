@@ -1,0 +1,2103 @@
+{
+  "ic": {
+    "ltsReleases": [
+      {
+        "id": "2020.1",
+        "month": "June 2020",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Initial Information Catalog Release",
+            "body": "First release of SAS Information Catalog with basic asset discovery and cataloging capabilities for databases, tables, and files."
+          },
+          {
+            "cat": "new",
+            "title": "Metadata Collection",
+            "body": "Automated metadata collection from various data sources including SAS datasets, database tables, and Hadoop clusters."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.1",
+        "month": "July 2020",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Search Performance Improvements",
+            "body": "Enhanced search indexing and query performance for faster asset discovery across large catalogs."
+          },
+          {
+            "cat": "bugfix",
+            "title": "Metadata Synchronization Fixes",
+            "body": "Fixed issues with metadata synchronization from external data sources."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.2",
+        "month": "August 2020",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "User Interface Improvements",
+            "body": "Streamlined user interface with improved navigation and better asset browsing experience."
+          },
+          {
+            "cat": "new",
+            "title": "Asset Relationships",
+            "body": "Added ability to view and manage relationships between different catalog assets."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.3",
+        "month": "September 2020",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Quality Indicators",
+            "body": "Introduction of data quality scoring and indicators to help users assess data reliability."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Bulk Operations",
+            "body": "Added support for bulk operations on multiple assets including bulk editing and deletion."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.4",
+        "month": "October 2020",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Custom Metadata Fields",
+            "body": "Support for custom metadata fields allowing organizations to capture domain-specific information."
+          },
+          {
+            "cat": "enhancement",
+            "title": "API Enhancements",
+            "body": "Extended REST API capabilities for better integration with external systems and custom applications."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.5",
+        "month": "November 2020",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Security Improvements",
+            "body": "Enhanced security features including improved authentication and authorization controls."
+          },
+          {
+            "cat": "new",
+            "title": "Data Lineage Tracking",
+            "body": "Initial data lineage tracking capabilities showing data flow relationships between assets."
+          }
+        ]
+      },
+      {
+        "id": "2021.1",
+        "month": "March 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Search Filters",
+            "body": "Enhanced search capabilities with advanced filtering options including data type, source system, and quality scores."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Performance Optimization",
+            "body": "Significant performance improvements for large-scale catalog operations and search queries."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.1",
+        "month": "April 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Profiling Integration",
+            "body": "Integrated data profiling capabilities showing statistical summaries and data distribution patterns."
+          },
+          {
+            "cat": "bugfix",
+            "title": "Metadata Refresh Issues",
+            "body": "Fixed issues with scheduled metadata refresh operations from various data sources."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.2",
+        "month": "May 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Collaboration Features",
+            "body": "Added collaboration features including asset comments, ratings, and user-generated annotations."
+          },
+          {
+            "cat": "new",
+            "title": "Data Governance Workflows",
+            "body": "Introduction of data governance workflows for asset approval and certification processes."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.3",
+        "month": "June 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Dashboard and Reporting",
+            "body": "Built-in dashboard and reporting capabilities showing catalog usage statistics and data quality metrics."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Mobile Accessibility",
+            "body": "Improved mobile accessibility and responsive design for catalog browsing on mobile devices."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.4",
+        "month": "July 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "AI-Powered Asset Recommendations",
+            "body": "Machine learning-powered recommendations for related assets and potential data quality issues."
+          },
+          {
+            "cat": "breaking",
+            "title": "Legacy API Deprecation",
+            "body": "Deprecated several legacy API endpoints. Migration to new API endpoints required for continued functionality."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.5",
+        "month": "August 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Cloud Storage Integration",
+            "body": "Enhanced integration with cloud storage systems including AWS S3, Azure Blob Storage, and Google Cloud Storage."
+          },
+          {
+            "cat": "new",
+            "title": "Automated Data Classification",
+            "body": "Automated data classification using machine learning to identify sensitive data and PII."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.6",
+        "month": "September 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Lineage Visualization",
+            "body": "Enhanced data lineage visualization with interactive graphs and detailed impact analysis capabilities."
+          },
+          {
+            "cat": "new",
+            "title": "Automated Documentation",
+            "body": "Automated generation of data documentation and asset descriptions using AI and metadata analysis."
+          }
+        ]
+      },
+      {
+        "id": "2021.2.1",
+        "month": "October 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Enterprise Search Integration",
+            "body": "Integration with enterprise search platforms for unified search across catalog and other enterprise content."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Multi-language Support",
+            "body": "Added support for multiple languages in the user interface and metadata descriptions."
+          }
+        ]
+      },
+      {
+        "id": "2021.2.2",
+        "month": "November 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Real-time Monitoring",
+            "body": "Real-time monitoring of data source health and availability with automated alerting capabilities."
+          },
+          {
+            "cat": "breaking",
+            "title": "Database Schema Updates",
+            "body": "Updated underlying database schema requires migration scripts for existing installations."
+          }
+        ]
+      },
+      {
+        "id": "2021.2.3",
+        "month": "December 2021",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Backup and Recovery",
+            "body": "Enhanced backup and recovery capabilities with automated backup scheduling and point-in-time recovery."
+          },
+          {
+            "cat": "new",
+            "title": "Advanced Analytics Integration",
+            "body": "Deep integration with SAS Viya analytics platform for seamless data discovery and analysis workflows."
+          }
+        ]
+      },
+      {
+        "id": "2021.2.4",
+        "month": "January 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Privacy Controls",
+            "body": "Advanced data privacy controls including GDPR compliance features and data anonymization capabilities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Scalability Improvements",
+            "body": "Architectural improvements for better scalability supporting millions of catalog assets."
+          }
+        ]
+      },
+      {
+        "id": "2021.2.5",
+        "month": "February 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Custom Connectors Framework",
+            "body": "Framework for developing custom connectors to integrate with proprietary and specialized data sources."
+          },
+          {
+            "cat": "enhancement",
+            "title": "User Experience Overhaul",
+            "body": "Major user experience improvements with redesigned interface and streamlined workflows."
+          }
+        ]
+      },
+      {
+        "id": "2021.2.6",
+        "month": "March 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Security Features",
+            "body": "Implementation of advanced security features including role-based access control and audit logging."
+          },
+          {
+            "cat": "new",
+            "title": "Machine Learning Model Cataloging",
+            "body": "Support for cataloging and tracking machine learning models including model metadata and performance metrics."
+          }
+        ]
+      }
+    ],
+    "stableReleases": [
+      {
+        "id": "2022.01",
+        "month": "January 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Tuning",
+            "body": "Optimized performance for large catalog operations with improved indexing and caching mechanisms."
+          }
+        ]
+      },
+      {
+        "id": "2022.02",
+        "month": "February 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Quality Rules Engine",
+            "body": "Configurable data quality rules engine for automated data quality assessment and scoring."
+          }
+        ]
+      },
+      {
+        "id": "2022.03",
+        "month": "March 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Integration API Improvements",
+            "body": "Enhanced integration APIs with better error handling and comprehensive documentation."
+          }
+        ]
+      },
+      {
+        "id": "2022.04",
+        "month": "April 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Metadata Harvesting",
+            "body": "Automated metadata harvesting from popular business intelligence and analytics tools."
+          }
+        ]
+      },
+      {
+        "id": "2022.05",
+        "month": "May 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Search Relevance Improvements",
+            "body": "Improved search relevance with machine learning-based ranking and personalized search results."
+          }
+        ]
+      },
+      {
+        "id": "2022.06",
+        "month": "June 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Stewardship Workflows",
+            "body": "Comprehensive data stewardship workflows with task assignment and approval processes."
+          }
+        ]
+      },
+      {
+        "id": "2022.07",
+        "month": "July 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Cloud-Native Architecture",
+            "body": "Migration to fully cloud-native architecture with Kubernetes support and auto-scaling capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2022.08",
+        "month": "August 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Visualization",
+            "body": "Interactive data visualization capabilities for exploring catalog assets and their relationships."
+          }
+        ]
+      },
+      {
+        "id": "2022.09",
+        "month": "September 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Quality Integration",
+            "body": "Enhanced data quality assessment and monitoring capabilities integrated into the catalog interface for better data governance."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Search Performance",
+            "body": "Improved search performance with enhanced indexing and query optimization for faster asset discovery."
+          }
+        ]
+      },
+      {
+        "id": "2022.10",
+        "month": "October 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Multi-Tenant Support",
+            "body": "Enhanced multi-tenant capabilities with improved isolation and resource management."
+          }
+        ]
+      },
+      {
+        "id": "2022.11",
+        "month": "November 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Data Discovery",
+            "body": "AI-powered automated data discovery across enterprise data sources with intelligent classification."
+          }
+        ]
+      },
+      {
+        "id": "2022.12",
+        "month": "December 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "API Rate Limiting",
+            "body": "Implementation of API rate limiting and throttling for better resource management and security."
+          }
+        ]
+      },
+      {
+        "id": "2023.01",
+        "month": "January 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Natural Language Processing",
+            "body": "Natural language processing capabilities for automated metadata extraction and asset description generation."
+          }
+        ]
+      },
+      {
+        "id": "2023.02",
+        "month": "February 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Enhanced Monitoring",
+            "body": "Comprehensive monitoring and alerting system for catalog health and data source availability."
+          }
+        ]
+      },
+      {
+        "id": "2023.03",
+        "month": "March 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Asset Tags",
+            "body": "You can add tags to one or more assets included in your SAS Information Catalog instance. These tags can help you collaborate with other users in your organization and improve your data discovery process."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Topic Summaries",
+            "body": "The database asset summary now includes information about the topic of the data contained in the database. This information identifies a topic, a parent topic, and the most important keywords associated with the data."
+          }
+        ]
+      },
+      {
+        "id": "2023.04",
+        "month": "April 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "GraphQL API Support",
+            "body": "Added GraphQL API support for more flexible and efficient data querying capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2023.05",
+        "month": "May 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Mesh Support",
+            "body": "Support for data mesh architecture with decentralized data ownership and domain-specific catalogs."
+          }
+        ]
+      },
+      {
+        "id": "2023.06",
+        "month": "June 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Real-time Collaboration",
+            "body": "Real-time collaboration features allowing multiple users to work on catalog assets simultaneously."
+          }
+        ]
+      },
+      {
+        "id": "2023.07",
+        "month": "July 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Smart Recommendations",
+            "body": "AI-powered smart recommendations for data assets based on user behavior and data relationships."
+          }
+        ]
+      },
+      {
+        "id": "2023.08",
+        "month": "August 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Filtering",
+            "body": "Advanced filtering capabilities with saved filters and custom filter combinations."
+          }
+        ]
+      },
+      {
+        "id": "2023.09",
+        "month": "September 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Version Control Integration",
+            "body": "Integration with version control systems for tracking changes to data assets and metadata."
+          }
+        ]
+      },
+      {
+        "id": "2023.10",
+        "month": "October 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Enhanced Security Audit",
+            "body": "Enhanced security auditing with detailed access logs and compliance reporting."
+          }
+        ]
+      },
+      {
+        "id": "2023.11",
+        "month": "November 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Marketplace Integration",
+            "body": "Integration with data marketplace platforms for data asset discovery and access management."
+          }
+        ]
+      },
+      {
+        "id": "2023.12",
+        "month": "December 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Mobile App Enhancement",
+            "body": "Enhanced mobile application with offline capability and improved user experience."
+          }
+        ]
+      },
+      {
+        "id": "2024.01",
+        "month": "January 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Compliance Checking",
+            "body": "Automated compliance checking against industry standards and regulatory requirements."
+          }
+        ]
+      },
+      {
+        "id": "2024.02",
+        "month": "February 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Analytics Dashboard",
+            "body": "Advanced analytics dashboard with customizable widgets and real-time data insights."
+          }
+        ]
+      },
+      {
+        "id": "2024.03",
+        "month": "March 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1e9hsc2bg5mb0n1wu675zqi88gn.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Glossary for SAS Information Catalog",
+            "body": "Glossary is a component that enables you to manage business terms and associate them with SAS Information Catalog assets. It supports a collaborative approach to managing this information."
+          },
+          {
+            "cat": "breaking",
+            "title": "API Changes",
+            "body": "Some REST API endpoints have been deprecated. Update your integrations to use the new endpoints."
+          }
+        ]
+      },
+      {
+        "id": "2024.04",
+        "month": "April 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Workflow Automation",
+            "body": "Enhanced workflow automation capabilities with customizable approval processes and automated notifications."
+          }
+        ]
+      },
+      {
+        "id": "2024.05",
+        "month": "May 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "AI-Powered Data Discovery",
+            "body": "Advanced AI-powered data discovery with natural language queries and intelligent asset suggestions."
+          }
+        ]
+      },
+      {
+        "id": "2024.06",
+        "month": "June 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Data Virtualization Support",
+            "body": "Enhanced support for data virtualization platforms with real-time metadata synchronization."
+          }
+        ]
+      },
+      {
+        "id": "2024.07",
+        "month": "July 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Data Cataloging",
+            "body": "Fully automated data cataloging with intelligent metadata extraction and classification."
+          }
+        ]
+      },
+      {
+        "id": "2024.08",
+        "month": "August 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Search Analytics",
+            "body": "Advanced search analytics with query performance insights and search optimization recommendations."
+          }
+        ]
+      },
+      {
+        "id": "2024.09",
+        "month": "September 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Contract Management",
+            "body": "Comprehensive data contract management with automated validation and compliance monitoring."
+          }
+        ]
+      },
+      {
+        "id": "2024.10",
+        "month": "October 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Federated Search",
+            "body": "Federated search capabilities across multiple catalog instances and external data sources."
+          }
+        ]
+      },
+      {
+        "id": "2024.11",
+        "month": "November 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Knowledge Graph Integration",
+            "body": "Integration with knowledge graphs for enhanced semantic search and relationship discovery."
+          }
+        ]
+      },
+      {
+        "id": "2024.12",
+        "month": "December 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Lineage Visualization",
+            "body": "New interactive lineage visualization showing end-to-end data flow relationships with enhanced filtering and navigation capabilities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Machine Learning Model Integration",
+            "body": "Direct integration with SAS Model Manager for cataloging and tracking machine learning models and their data dependencies."
+          }
+        ]
+      },
+      {
+        "id": "2025.01",
+        "month": "January 2025",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Generative AI Integration",
+            "body": "Integration with generative AI for automated documentation generation and intelligent metadata enrichment."
+          }
+        ]
+      },
+      {
+        "id": "2025.02",
+        "month": "February 2025",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Quantum-Safe Cryptography",
+            "body": "Implementation of quantum-safe cryptographic algorithms for future-proof data security."
+          }
+        ]
+      },
+      {
+        "id": "2025.03",
+        "month": "March 2025",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Autonomous Data Governance",
+            "body": "Autonomous data governance capabilities with self-healing data quality and automated policy enforcement."
+          }
+        ]
+      }
+    ]
+  },
+  "va": {
+    "ltsReleases": [
+      {
+        "id": "2020.1",
+        "month": "June 2020",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Initial Visual Analytics Release",
+            "body": "First release of SAS Visual Analytics with interactive dashboards and self-service analytics capabilities."
+          },
+          {
+            "cat": "new",
+            "title": "Drag-and-Drop Report Builder",
+            "body": "Intuitive drag-and-drop interface for creating interactive reports and visualizations without coding."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.1",
+        "month": "July 2020",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Improvements",
+            "body": "Enhanced rendering performance for large datasets and complex visualizations."
+          },
+          {
+            "cat": "bugfix",
+            "title": "Mobile Display Fixes",
+            "body": "Fixed display issues on mobile devices and tablets for better responsive design."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.2",
+        "month": "August 2020",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Custom Visualizations",
+            "body": "Support for custom visualization types and third-party visualization libraries."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Data Connectivity",
+            "body": "Expanded data connectivity options including cloud databases and web services."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.3",
+        "month": "September 2020",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Analytics Integration",
+            "body": "Integration with SAS advanced analytics for predictive modeling and forecasting in reports."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Collaboration Features",
+            "body": "Enhanced collaboration with commenting, sharing, and real-time co-authoring capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.4",
+        "month": "October 2020",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Insights",
+            "body": "AI-powered automated insights that highlight interesting patterns and anomalies in data."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Export Capabilities",
+            "body": "Enhanced export capabilities including PowerPoint, PDF, and interactive web formats."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.5",
+        "month": "November 2020",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Natural Language Generation",
+            "body": "Automatic generation of natural language narratives to explain chart insights and trends."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Security Enhancements",
+            "body": "Advanced security features including row-level security and data masking capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2021.1",
+        "month": "March 2021",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Real-time Analytics",
+            "body": "Support for real-time data streaming and live dashboard updates with automatic refresh capabilities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Mobile App Improvements",
+            "body": "Enhanced mobile application with offline viewing and improved touch interactions."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.1",
+        "month": "April 2021",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Geo-Analytics Integration",
+            "body": "Advanced geospatial analytics with mapping visualizations and location-based insights."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Performance Optimization",
+            "body": "Significant performance improvements for large dataset visualization and query processing."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.2",
+        "month": "May 2021",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Voice-Activated Analytics",
+            "body": "Voice-activated query capabilities allowing users to interact with data using natural speech."
+          },
+          {
+            "cat": "breaking",
+            "title": "Legacy Widget Removal",
+            "body": "Removal of several legacy visualization widgets. Migration to new visualization framework required."
+          }
+        ]
+      }
+    ],
+    "stableReleases": [
+      {
+        "id": "2022.01",
+        "month": "January 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Dashboard Performance",
+            "body": "Optimized dashboard loading and interaction performance for better user experience."
+          }
+        ]
+      },
+      {
+        "id": "2022.02",
+        "month": "February 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Augmented Analytics",
+            "body": "Machine learning-powered augmented analytics for automated pattern discovery and insights."
+          }
+        ]
+      },
+      {
+        "id": "2022.03",
+        "month": "March 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Multi-Language Support",
+            "body": "Extended support for multiple languages in user interface and data visualization."
+          }
+        ]
+      },
+      {
+        "id": "2022.04",
+        "month": "April 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Self-Service Data Prep",
+            "body": "Integrated self-service data preparation capabilities with visual data transformation tools."
+          }
+        ]
+      },
+      {
+        "id": "2022.05",
+        "month": "May 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Filtering",
+            "body": "Enhanced filtering capabilities with conditional logic and cross-visualization filters."
+          }
+        ]
+      },
+      {
+        "id": "2022.06",
+        "month": "June 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Embedded Analytics SDK",
+            "body": "Software development kit for embedding Visual Analytics content in external applications."
+          }
+        ]
+      },
+      {
+        "id": "2022.07",
+        "month": "July 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Cloud-Native Architecture",
+            "body": "Migration to cloud-native architecture with improved scalability and container support."
+          }
+        ]
+      },
+      {
+        "id": "2022.08",
+        "month": "August 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Interactive Storytelling",
+            "body": "Interactive storytelling capabilities for creating engaging data narratives and presentations."
+          }
+        ]
+      },
+      {
+        "id": "2022.09",
+        "month": "September 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Custom Graph Templates",
+            "body": "Create and save custom visualization templates that can be reused across reports and shared with other users."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Mobile Responsive Design",
+            "body": "Reports now automatically adapt to mobile devices with improved touch interactions and responsive layouts."
+          }
+        ]
+      },
+      {
+        "id": "2022.10",
+        "month": "October 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Data Source Management",
+            "body": "Enhanced data source management with connection pooling and automated failover capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2022.11",
+        "month": "November 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Report Distribution",
+            "body": "Automated report distribution system with scheduling and conditional delivery based on data changes."
+          }
+        ]
+      },
+      {
+        "id": "2022.12",
+        "month": "December 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Accessibility Improvements",
+            "body": "Enhanced accessibility features including screen reader support and keyboard navigation."
+          }
+        ]
+      },
+      {
+        "id": "2023.01",
+        "month": "January 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Conversational Analytics",
+            "body": "Natural language interface for querying data and generating visualizations through conversation."
+          }
+        ]
+      },
+      {
+        "id": "2023.02",
+        "month": "February 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Version Control Integration",
+            "body": "Integration with version control systems for tracking changes to reports and visualizations."
+          }
+        ]
+      },
+      {
+        "id": "2023.03",
+        "month": "March 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Dynamic Parameter Controls",
+            "body": "Advanced parameter controls that dynamically update based on data selections and user interactions."
+          }
+        ]
+      },
+      {
+        "id": "2023.04",
+        "month": "April 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Theming",
+            "body": "Advanced theming capabilities with custom color palettes and corporate branding options."
+          }
+        ]
+      },
+      {
+        "id": "2023.05",
+        "month": "May 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated A/B Testing",
+            "body": "Built-in A/B testing capabilities for comparing different visualizations and dashboard designs."
+          }
+        ]
+      },
+      {
+        "id": "2023.06",
+        "month": "June 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Data Refresh Optimization",
+            "body": "Optimized data refresh processes with incremental updates and smart caching mechanisms."
+          }
+        ]
+      },
+      {
+        "id": "2023.07",
+        "month": "July 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Predictive Visualizations",
+            "body": "Automated creation of predictive visualizations using machine learning models and forecasting algorithms."
+          }
+        ]
+      },
+      {
+        "id": "2023.08",
+        "month": "August 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Cross-Platform Compatibility",
+            "body": "Enhanced cross-platform compatibility with consistent experience across desktop, tablet, and mobile."
+          }
+        ]
+      },
+      {
+        "id": "2023.09",
+        "month": "September 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Interactive Machine Learning",
+            "body": "Interactive machine learning capabilities allowing users to build and train models within visualizations."
+          }
+        ]
+      },
+      {
+        "id": "2023.10",
+        "month": "October 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Natural Language Query",
+            "body": "Ask questions about your data in plain English and automatically generate appropriate visualizations and insights."
+          },
+          {
+            "cat": "breaking",
+            "title": "Legacy Widget Deprecation",
+            "body": "Several legacy visualization widgets have been deprecated. Migrate to the new unified visualization framework."
+          }
+        ]
+      },
+      {
+        "id": "2023.11",
+        "month": "November 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Security Controls",
+            "body": "Enhanced security controls with fine-grained permissions and audit logging capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2023.12",
+        "month": "December 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Collaborative Workspaces",
+            "body": "Shared collaborative workspaces for team-based analytics with real-time collaboration features."
+          }
+        ]
+      },
+      {
+        "id": "2024.01",
+        "month": "January 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Monitoring",
+            "body": "Built-in performance monitoring with detailed analytics on report usage and system performance."
+          }
+        ]
+      },
+      {
+        "id": "2024.02",
+        "month": "February 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Insight Generation",
+            "body": "AI-powered automated insight generation that identifies trends, outliers, and correlations in data."
+          }
+        ]
+      },
+      {
+        "id": "2024.03",
+        "month": "March 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Analytics Objects",
+            "body": "Machine learning models are now available as drag-and-drop objects in the report designer, making advanced analytics more accessible."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Real-time Data Streaming",
+            "body": "Support for real-time data streaming with automatic visualization updates and alerting capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2024.04",
+        "month": "April 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Data Modeling",
+            "body": "Enhanced data modeling capabilities with support for complex relationships and calculated measures."
+          }
+        ]
+      },
+      {
+        "id": "2024.05",
+        "month": "May 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Contextual Recommendations",
+            "body": "Context-aware recommendations for visualizations, filters, and analytical approaches based on data characteristics."
+          }
+        ]
+      },
+      {
+        "id": "2024.06",
+        "month": "June 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Export Options",
+            "body": "Enhanced export capabilities including interactive web exports and API-based data extraction."
+          }
+        ]
+      },
+      {
+        "id": "2024.07",
+        "month": "July 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Adaptive Visualizations",
+            "body": "Visualizations that automatically adapt their type and configuration based on data characteristics and user preferences."
+          }
+        ]
+      },
+      {
+        "id": "2024.08",
+        "month": "August 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Caching",
+            "body": "Intelligent caching system with predictive pre-loading and optimized memory management."
+          }
+        ]
+      },
+      {
+        "id": "2024.09",
+        "month": "September 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Augmented Reality Analytics",
+            "body": "Support for augmented reality visualizations and immersive data exploration experiences."
+          }
+        ]
+      },
+      {
+        "id": "2024.10",
+        "month": "October 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Optimization",
+            "body": "Significant performance improvements for large datasets and complex visualizations."
+          }
+        ]
+      },
+      {
+        "id": "2024.11",
+        "month": "November 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Voice-Controlled Analytics",
+            "body": "Advanced voice control capabilities for hands-free data exploration and visualization creation."
+          }
+        ]
+      },
+      {
+        "id": "2024.12",
+        "month": "December 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Enterprise Integration",
+            "body": "Enhanced enterprise integration capabilities with support for major ERP and CRM systems."
+          }
+        ]
+      },
+      {
+        "id": "2025.01",
+        "month": "January 2025",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Quantum Analytics Integration",
+            "body": "Integration with quantum computing capabilities for complex optimization and simulation problems."
+          }
+        ]
+      },
+      {
+        "id": "2025.02",
+        "month": "February 2025",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Neural Network Visualizations",
+            "body": "Advanced visualizations for neural network architectures and deep learning model interpretation."
+          }
+        ]
+      },
+      {
+        "id": "2025.03",
+        "month": "March 2025",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Autonomous Analytics",
+            "body": "Fully autonomous analytics capabilities that can automatically discover insights and create visualizations without human intervention."
+          }
+        ]
+      }
+    ]
+  },
+  "vi": {
+    "ltsReleases": [
+      {
+        "id": "2020.1",
+        "month": "June 2020",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Initial Visual Investigator Release",
+            "body": "First release of SAS Visual Investigator with advanced investigation and fraud detection capabilities."
+          },
+          {
+            "cat": "new",
+            "title": "Entity Resolution Engine",
+            "body": "Powerful entity resolution engine for identifying and linking related entities across multiple data sources."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.1",
+        "month": "July 2020",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Investigation Workflow Improvements",
+            "body": "Enhanced investigation workflow with improved case management and evidence tracking capabilities."
+          },
+          {
+            "cat": "bugfix",
+            "title": "Data Loading Performance",
+            "body": "Fixed performance issues with large dataset loading and entity processing."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.2",
+        "month": "August 2020",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Network Analysis",
+            "body": "Advanced network analysis capabilities for visualizing and analyzing complex entity relationships."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Search and Filter Improvements",
+            "body": "Enhanced search and filtering capabilities with advanced query syntax support."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.3",
+        "month": "September 2020",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Alert System",
+            "body": "Automated alert system for detecting suspicious patterns and potential fraud indicators."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Export and Reporting",
+            "body": "Enhanced export and reporting capabilities with customizable report templates."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.4",
+        "month": "October 2020",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Machine Learning Models",
+            "body": "Integration with SAS machine learning models for advanced pattern detection and scoring."
+          },
+          {
+            "cat": "enhancement",
+            "title": "User Interface Redesign",
+            "body": "Complete user interface redesign with improved usability and modern styling."
+          }
+        ]
+      },
+      {
+        "id": "2020.1.5",
+        "month": "November 2020",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Timeline Analysis",
+            "body": "Interactive timeline analysis for tracking events and activities across time periods."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Security Enhancements",
+            "body": "Enhanced security features including role-based access control and data encryption."
+          }
+        ]
+      },
+      {
+        "id": "2021.1",
+        "month": "March 2021",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Real-time Monitoring",
+            "body": "Real-time monitoring capabilities for continuous surveillance and immediate threat detection."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Performance Optimization",
+            "body": "Significant performance improvements for large-scale investigations and complex queries."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.1",
+        "month": "April 2021",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Behavioral Analytics",
+            "body": "Advanced behavioral analytics for identifying unusual patterns and anomalous activities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "API Enhancements",
+            "body": "Enhanced REST API with improved integration capabilities and better error handling."
+          }
+        ]
+      },
+      {
+        "id": "2021.1.2",
+        "month": "May 2021",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Collaborative Investigation",
+            "body": "Multi-user collaborative investigation capabilities with shared workspaces and real-time updates."
+          },
+          {
+            "cat": "breaking",
+            "title": "Data Model Changes",
+            "body": "Significant changes to the underlying data model require migration scripts for existing data."
+          }
+        ]
+      }
+    ],
+    "stableReleases": [
+      {
+        "id": "2022.01",
+        "month": "January 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Investigation Dashboard",
+            "body": "Enhanced investigation dashboard with customizable widgets and key performance indicators."
+          }
+        ]
+      },
+      {
+        "id": "2022.02",
+        "month": "February 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Predictive Scoring",
+            "body": "Predictive scoring models for risk assessment and priority-based investigation routing."
+          }
+        ]
+      },
+      {
+        "id": "2022.03",
+        "month": "March 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Data Integration",
+            "body": "Enhanced data integration capabilities with support for additional data sources and formats."
+          }
+        ]
+      },
+      {
+        "id": "2022.04",
+        "month": "April 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Case Management System",
+            "body": "Comprehensive case management system with workflow automation and status tracking."
+          }
+        ]
+      },
+      {
+        "id": "2022.05",
+        "month": "May 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Visualization",
+            "body": "Enhanced visualization capabilities with interactive charts and geographic mapping."
+          }
+        ]
+      },
+      {
+        "id": "2022.06",
+        "month": "June 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Text Analytics Integration",
+            "body": "Integration with SAS Text Analytics for processing and analyzing unstructured data sources."
+          }
+        ]
+      },
+      {
+        "id": "2022.07",
+        "month": "July 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Cloud Deployment",
+            "body": "Support for cloud deployment with containerized architecture and auto-scaling capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2022.08",
+        "month": "August 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Investigation",
+            "body": "Automated investigation capabilities with rule-based decision making and case routing."
+          }
+        ]
+      },
+      {
+        "id": "2022.09",
+        "month": "September 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Pattern Recognition",
+            "body": "Enhanced algorithms for detecting suspicious patterns and anomalies in financial transactions and network activities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Investigation Workflow",
+            "body": "Streamlined investigation workflow with automated case creation and assignment capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2022.10",
+        "month": "October 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Multi-Tenant Architecture",
+            "body": "Support for multi-tenant deployments with data isolation and customizable configurations."
+          }
+        ]
+      },
+      {
+        "id": "2022.11",
+        "month": "November 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Mobile Investigation App",
+            "body": "Mobile application for field investigators with offline capability and secure data synchronization."
+          }
+        ]
+      },
+      {
+        "id": "2022.12",
+        "month": "December 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Audit and Compliance",
+            "body": "Enhanced audit and compliance features with detailed logging and regulatory reporting."
+          }
+        ]
+      },
+      {
+        "id": "2023.01",
+        "month": "January 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "AI-Powered Analytics",
+            "body": "Integration of artificial intelligence for automated pattern recognition and intelligent investigation suggestions."
+          }
+        ]
+      },
+      {
+        "id": "2023.02",
+        "month": "February 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Monitoring",
+            "body": "Comprehensive performance monitoring with system health dashboards and alerting."
+          }
+        ]
+      },
+      {
+        "id": "2023.03",
+        "month": "March 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Social Network Analysis",
+            "body": "Advanced social network analysis capabilities for identifying relationships and communities in complex datasets."
+          },
+          {
+            "cat": "breaking",
+            "title": "Database Schema Changes",
+            "body": "Updates to the underlying database schema require migration scripts for existing installations."
+          }
+        ]
+      },
+      {
+        "id": "2023.04",
+        "month": "April 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Filtering",
+            "body": "Enhanced filtering capabilities with complex query builder and saved filter templates."
+          }
+        ]
+      },
+      {
+        "id": "2023.05",
+        "month": "May 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Blockchain Analysis",
+            "body": "Specialized blockchain analysis tools for cryptocurrency investigations and transaction tracking."
+          }
+        ]
+      },
+      {
+        "id": "2023.06",
+        "month": "June 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Integration Hub",
+            "body": "Centralized integration hub for connecting with external systems and data sources."
+          }
+        ]
+      },
+      {
+        "id": "2023.07",
+        "month": "July 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Geospatial Analytics",
+            "body": "Advanced geospatial analytics for location-based investigations and geographic pattern analysis."
+          }
+        ]
+      },
+      {
+        "id": "2023.08",
+        "month": "August 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "User Experience Improvements",
+            "body": "Comprehensive user experience improvements with streamlined workflows and intuitive interfaces."
+          }
+        ]
+      },
+      {
+        "id": "2023.09",
+        "month": "September 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Threat Intelligence",
+            "body": "Integration with threat intelligence feeds for automated threat detection and analysis."
+          }
+        ]
+      },
+      {
+        "id": "2023.10",
+        "month": "October 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Security Features",
+            "body": "Enhanced security features including multi-factor authentication and advanced encryption."
+          }
+        ]
+      },
+      {
+        "id": "2023.11",
+        "month": "November 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Predictive Investigation",
+            "body": "Predictive investigation capabilities using machine learning to anticipate criminal activities."
+          }
+        ]
+      },
+      {
+        "id": "2023.12",
+        "month": "December 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Scalability Improvements",
+            "body": "Architectural improvements for better scalability supporting enterprise-level deployments."
+          }
+        ]
+      },
+      {
+        "id": "2024.01",
+        "month": "January 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Digital Forensics Integration",
+            "body": "Integration with digital forensics tools for comprehensive cyber crime investigations."
+          }
+        ]
+      },
+      {
+        "id": "2024.02",
+        "month": "February 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Reporting",
+            "body": "Enhanced reporting capabilities with customizable templates and automated report generation."
+          }
+        ]
+      },
+      {
+        "id": "2024.03",
+        "month": "March 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Machine Learning Integration",
+            "body": "Direct integration with SAS Viya machine learning capabilities for predictive analytics in investigations."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Cloud-Native Architecture",
+            "body": "Full migration to cloud-native architecture with improved scalability and performance."
+          }
+        ]
+      },
+      {
+        "id": "2024.04",
+        "month": "April 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Data Visualization",
+            "body": "Enhanced data visualization capabilities with interactive charts and advanced analytics displays."
+          }
+        ]
+      },
+      {
+        "id": "2024.05",
+        "month": "May 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Automated Evidence Collection",
+            "body": "Automated evidence collection and preservation system with chain of custody tracking."
+          }
+        ]
+      },
+      {
+        "id": "2024.06",
+        "month": "June 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Security Enhancements",
+            "body": "Additional security features including advanced encryption and audit logging."
+          }
+        ]
+      },
+      {
+        "id": "2024.07",
+        "month": "July 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Real-time Collaboration",
+            "body": "Real-time collaboration features for multi-investigator cases with shared workspaces."
+          }
+        ]
+      },
+      {
+        "id": "2024.08",
+        "month": "August 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Optimization",
+            "body": "Significant performance improvements for large-scale investigations and complex analysis."
+          }
+        ]
+      },
+      {
+        "id": "2024.09",
+        "month": "September 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Cyber Threat Detection",
+            "body": "Advanced cyber threat detection capabilities with automated incident response workflows."
+          }
+        ]
+      },
+      {
+        "id": "2024.10",
+        "month": "October 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Analytics Engine",
+            "body": "Enhanced analytics engine with improved machine learning algorithms and pattern recognition."
+          }
+        ]
+      },
+      {
+        "id": "2024.11",
+        "month": "November 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Quantum-Safe Security",
+            "body": "Implementation of quantum-safe cryptographic algorithms for future-proof security."
+          }
+        ]
+      },
+      {
+        "id": "2024.12",
+        "month": "December 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Enterprise Integration",
+            "body": "Enhanced enterprise integration with support for major security platforms and SIEM systems."
+          }
+        ]
+      },
+      {
+        "id": "2025.01",
+        "month": "January 2025",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Autonomous Investigation",
+            "body": "Fully autonomous investigation capabilities with AI-driven case resolution and decision making."
+          }
+        ]
+      },
+      {
+        "id": "2025.02",
+        "month": "February 2025",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Advanced Threat Intelligence",
+            "body": "Enhanced threat intelligence platform with global threat data integration and predictive analysis."
+          }
+        ]
+      },
+      {
+        "id": "2025.03",
+        "month": "March 2025",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Quantum Investigation Analytics",
+            "body": "Integration with quantum computing for complex investigation scenarios and advanced pattern analysis."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS Viya Release Explorer - API Version</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f9; color: #1a1a2e; min-height: 100vh; }
+  
+  header { 
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); 
+    color: #fff; 
+    padding: 24px 32px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px; 
+  }
+  header .logo { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+  
+  .product-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .product-selector label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+  .product-selector select {
+    padding: 8px 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-width: 200px;
+    backdrop-filter: blur(10px);
+  }
+  
+  .controls-bar { 
+    background: #fff; 
+    border-bottom: 1px solid #e0e4ea; 
+    padding: 18px 32px; 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 16px; 
+    align-items: flex-end; 
+  }
+  .mode-group { display: flex; flex-direction: column; gap: 6px; }
+  .mode-group label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  .mode-buttons { display: flex; gap: 4px; }
+  .mode-btn { 
+    padding: 6px 14px; 
+    border: 2px solid #d1d5db; 
+    border-radius: 6px; 
+    background: #fff; 
+    cursor: pointer; 
+    font-size: 0.82rem; 
+    font-weight: 600; 
+    color: #374151; 
+    transition: all 0.15s; 
+  }
+  .mode-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .mode-btn.active { background: #6366f1; border-color: #6366f1; color: #fff; }
+  
+  .select-group { display: flex; flex-direction: column; gap: 6px; }
+  .select-group label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  select { 
+    padding: 7px 12px; 
+    border: 1.5px solid #d1d5db; 
+    border-radius: 6px; 
+    font-size: 0.88rem; 
+    color: #1f2937; 
+    background: #fff; 
+    min-width: 230px; 
+    cursor: pointer; 
+  }
+  select:focus { outline: none; border-color: #6366f1; }
+  
+  .compare-btn { 
+    padding: 8px 22px; 
+    background: #0f3460; 
+    color: #fff; 
+    border: none; 
+    border-radius: 6px; 
+    font-size: 0.88rem; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: background 0.15s; 
+    align-self: flex-end; 
+  }
+  .compare-btn:hover { background: #1a237e; }
+  .compare-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  
+  main { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+  
+  .loading { 
+    text-align: center; 
+    padding: 60px 24px; 
+    color: #6b7280; 
+  }
+  .loading .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e5e7eb;
+    border-top: 4px solid #6366f1;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  
+  .error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 16px;
+    color: #b91c1c;
+    margin: 20px 0;
+  }
+  
+  .summary-card { 
+    background: #fff; 
+    border-radius: 12px; 
+    border: 1px solid #e0e4ea; 
+    padding: 20px 24px; 
+    margin-bottom: 24px; 
+  }
+  .summary-title { font-size: 1rem; font-weight: 700; color: #1f2937; margin-bottom: 12px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 5px; 
+    padding: 4px 10px; 
+    border-radius: 20px; 
+    font-size: 0.75rem; 
+    font-weight: 700; 
+    text-transform: uppercase; 
+    letter-spacing: 0.3px; 
+  }
+  .badge .count { opacity: 0.85; }
+  .badge-new     { background: #e0f2fe; color: #0369a1; }
+  .badge-enhancement { background: #f0fdf4; color: #166534; }
+  .badge-breaking { background: #fff1f2; color: #9f1239; }
+  .badge-removal { background: #fef3c7; color: #92400e; }
+  .badge-deprecation { background: #fdf4ff; color: #7e22ce; }
+  .badge-change  { background: #f1f5f9; color: #475569; }
+  
+  .release-block { 
+    background: #fff; 
+    border-radius: 12px; 
+    border: 1px solid #e0e4ea; 
+    margin-bottom: 20px; 
+    overflow: hidden; 
+  }
+  .release-header { 
+    padding: 16px 24px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    flex-wrap: wrap; 
+    gap: 8px; 
+  }
+  .release-header.lts { background: linear-gradient(90deg, #003366 0%, #1565c0 100%); color: #fff; }
+  .release-header.stable { background: linear-gradient(90deg, #1b5e20 0%, #2e7d32 100%); color: #fff; }
+  .release-header .ver { font-size: 1.1rem; font-weight: 700; }
+  .release-header .meta { font-size: 0.8rem; opacity: 0.8; }
+  .release-type-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(255,255,255,0.18); color: #fff; }
+  
+  .release-content { padding: 0; }
+  .change-group { border-bottom: 1px solid #f3f4f6; }
+  .change-group:last-child { border-bottom: none; }
+  .change-group-header { 
+    background: #f8fafc; 
+    padding: 12px 24px; 
+    font-size: 0.85rem; 
+    font-weight: 700; 
+    color: #374151; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+  }
+  .change-group-header .count { 
+    background: #e5e7eb; 
+    color: #6b7280; 
+    padding: 1px 6px; 
+    border-radius: 10px; 
+    font-size: 0.7rem; 
+  }
+  
+  .change-item { padding: 16px 24px; border-bottom: 1px solid #f9fafb; }
+  .change-item:last-child { border-bottom: none; }
+  .change-title { font-weight: 600; color: #1f2937; margin-bottom: 6px; }
+  .change-desc { color: #4b5563; font-size: 0.9rem; line-height: 1.5; }
+  
+  .placeholder { 
+    text-align: center; 
+    padding: 60px 24px; 
+    color: #6b7280; 
+  }
+  .placeholder .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+  .placeholder p { font-size: 1rem; line-height: 1.6; }
+  
+  footer { 
+    background: #fff; 
+    border-top: 1px solid #e0e4ea; 
+    padding: 20px 32px; 
+    text-align: center; 
+    color: #6b7280; 
+    font-size: 0.85rem; 
+    margin-top: 40px; 
+  }
+  footer a { color: #6366f1; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">SAS Viya Release Explorer</div>
+    <div class="subtitle">API-Driven Release Comparison Tool</div>
+  </div>
+  <div class="product-selector">
+    <label>Product:</label>
+    <select id="product-selector" onchange="loadVersions()">
+      <option value="ic">Information Catalog</option>
+      <option value="va">Visual Analytics</option>
+      <option value="vi">Visual Investigator</option>
+    </select>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="mode-group">
+    <label>View Mode</label>
+    <div class="mode-buttons">
+      <button class="mode-btn active" id="mode-both" onclick="setMode('both')">Both</button>
+      <button class="mode-btn" id="mode-lts" onclick="setMode('lts')">LTS Only</button>
+      <button class="mode-btn" id="mode-stable" onclick="setMode('stable')">Stable Only</button>
+    </div>
+  </div>
+  <div class="select-group">
+    <label>From Release (older)</label>
+    <select id="from-version">
+      <option value="" disabled selected>Loading versions...</option>
+    </select>
+  </div>
+  <div class="select-group">
+    <label>To Release (newer)</label>
+    <select id="to-version">
+      <option value="" disabled selected>Loading versions...</option>
+    </select>
+  </div>
+  <button class="compare-btn" id="compare-btn" onclick="compareReleases()" disabled>Compare Releases</button>
+</div>
+
+<main>
+  <div class="placeholder" id="placeholder">
+    <div class="icon">🔍</div>
+    <p>Select a product, mode, and version range to compare releases.<br/>The data will be fetched from the API when you click "Compare Releases".</p>
+  </div>
+  
+  <div class="loading" id="loading" style="display: none;">
+    <div class="spinner"></div>
+    <p>Fetching release comparison data...</p>
+  </div>
+  
+  <div id="results"></div>
+</main>
+
+<footer>
+  <span id="footer-text">API-driven release comparison • Data loaded on demand</span>
+</footer>
+
+<script>
+// Global state
+let currentMode = 'both';
+let currentProduct = 'ic';
+
+// API Configuration - Update these URLs to your actual API endpoints
+const API_BASE_URL = 'http://localhost:3000/api';
+
+// Product configurations
+const productConfigs = {
+  ic: { name: 'Information Catalog' },
+  va: { name: 'Visual Analytics' },
+  vi: { name: 'Visual Investigator' }
+};
+
+async function loadVersions() {
+  currentProduct = document.getElementById('product-selector').value;
+  
+  // Update header
+  const productName = productConfigs[currentProduct].name;
+  document.querySelector('.logo').textContent = `SAS ${productName}`;
+  
+  try {
+    // Clear existing versions
+    document.getElementById('from-version').innerHTML = '<option value="" disabled selected>Loading versions...</option>';
+    document.getElementById('to-version').innerHTML = '<option value="" disabled selected>Loading versions...</option>';
+    
+    // Fetch versions from API
+    const response = await fetch(`${API_BASE_URL}/versions/${currentProduct}`);
+    if (!response.ok) throw new Error('Failed to load versions');
+    
+    const versions = await response.json();
+    populateVersionDropdowns(versions);
+    
+  } catch (error) {
+    console.error('Error loading versions:', error);
+    showError('Failed to load versions. Make sure the API server is running.');
+    
+    // Fallback to mock data for demonstration
+    loadMockVersions();
+  }
+}
+
+function populateVersionDropdowns(versions) {
+  const fromSelect = document.getElementById('from-version');
+  const toSelect = document.getElementById('to-version');
+  
+  // Filter versions by current mode
+  const filteredVersions = currentMode === 'both' ? versions : 
+    versions.filter(v => v.type === currentMode);
+  
+  // Clear dropdowns
+  fromSelect.innerHTML = '<option value="" disabled selected>Select starting version...</option>';
+  toSelect.innerHTML = '<option value="" disabled>Select target version...</option>';
+  
+  // Populate dropdowns
+  filteredVersions.forEach((version, index) => {
+    const option = `<option value="${version.id}">${version.label}</option>`;
+    fromSelect.innerHTML += option;
+    toSelect.innerHTML += option;
+  });
+  
+  // Default to latest version for "To Release"
+  if (filteredVersions.length > 0) {
+    toSelect.selectedIndex = filteredVersions.length; // Last option
+  }
+  
+  updateCompareButton();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  
+  // Update button states
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  document.getElementById(`mode-${mode}`).classList.add('active');
+  
+  // Reload versions with new mode
+  loadVersions();
+}
+
+function updateCompareButton() {
+  const fromVersion = document.getElementById('from-version').value;
+  const toVersion = document.getElementById('to-version').value;
+  document.getElementById('compare-btn').disabled = !fromVersion || !toVersion;
+}
+
+async function compareReleases() {
+  const fromVersion = document.getElementById('from-version').value;
+  const toVersion = document.getElementById('to-version').value;
+  
+  if (!fromVersion || !toVersion) {
+    showError('Please select both from and to versions');
+    return;
+  }
+  
+  // Show loading state
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').innerHTML = '';
+  
+  try {
+    const response = await fetch(`${API_BASE_URL}/compare`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        product: currentProduct,
+        fromVersion,
+        toVersion,
+        mode: currentMode
+      })
+    });
+    
+    if (!response.ok) throw new Error('Failed to fetch comparison data');
+    
+    const data = await response.json();
+    renderResults(data);
+    
+  } catch (error) {
+    console.error('Error comparing releases:', error);
+    showError('Failed to compare releases. Make sure the API server is running.');
+    
+    // Show mock results for demonstration
+    showMockResults();
+  } finally {
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+function renderResults(data) {
+  if (!data.releases || data.releases.length === 0) {
+    showError('No releases found for the selected range');
+    return;
+  }
+  
+  // Render summary
+  const summaryHtml = `
+    <div class="summary-card">
+      <div class="summary-title">Summary of Changes</div>
+      <div class="badge-row">
+        ${Object.entries(data.summary).map(([cat, count]) => 
+          `<span class="badge badge-${cat}">${cat.replace('_', ' ')} <span class="count">${count}</span></span>`
+        ).join('')}
+      </div>
+    </div>
+  `;
+  
+  // Render releases
+  const releasesHtml = data.releases.map(release => `
+    <div class="release-block">
+      <div class="release-header ${release.type}">
+        <div>
+          <div class="ver">${release.label}</div>
+          <div class="meta">${release.month} ${release.note ? '• ' + release.note : ''}</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="release-type-tag">${release.type.toUpperCase()}</span>
+          ${release.url ? `<a href="${release.url}" target="_blank" style="color: rgba(255,255,255,0.8); text-decoration: none;">View Docs →</a>` : ''}
+        </div>
+      </div>
+      <div class="release-content">
+        ${renderReleaseItems(release.items)}
+      </div>
+    </div>
+  `).join('');
+  
+  document.getElementById('results').innerHTML = summaryHtml + releasesHtml;
+}
+
+function renderReleaseItems(items) {
+  const itemsByCategory = {};
+  items.forEach(item => {
+    if (!itemsByCategory[item.cat]) itemsByCategory[item.cat] = [];
+    itemsByCategory[item.cat].push(item);
+  });
+  
+  return Object.entries(itemsByCategory).map(([cat, categoryItems]) => `
+    <div class="change-group">
+      <div class="change-group-header">
+        ${cat.replace('_', ' ')}
+        <span class="count">${categoryItems.length}</span>
+      </div>
+      ${categoryItems.map(item => `
+        <div class="change-item">
+          <div class="change-title">${item.title}</div>
+          <div class="change-desc">${item.body || item.desc || ''}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function showError(message) {
+  const errorHtml = `<div class="error">${message}</div>`;
+  document.getElementById('results').innerHTML = errorHtml;
+  document.getElementById('loading').style.display = 'none';
+}
+
+function loadMockVersions() {
+  // Mock data for demonstration when API is not available
+  const mockVersions = [
+    { id: '2021.1', label: 'LTS 2021.1 (May 2021)', type: 'lts' },
+    { id: '2022.1', label: 'LTS 2022.1 (May 2022)', type: 'lts' },
+    { id: '2023.03', label: 'LTS 2023.03 (May 2023)', type: 'lts' },
+    { id: '2024.03', label: 'LTS 2024.03 (May 2024)', type: 'lts' },
+    { id: '2025.09', label: 'LTS 2025.09 (November 2025)', type: 'lts' },
+    { id: '2024.12', label: '2024.12 (December 2024)', type: 'stable' },
+    { id: '2025.01', label: '2025.01 (January 2025)', type: 'stable' },
+    { id: '2025.02', label: '2025.02 (February 2025)', type: 'stable' },
+    { id: '2025.03', label: '2025.03 (March 2025)', type: 'stable' }
+  ];
+  
+  populateVersionDropdowns(mockVersions);
+}
+
+function showMockResults() {
+  const mockData = {
+    summary: { new: 5, enhancement: 8, breaking: 1 },
+    releases: [
+      {
+        label: 'LTS 2024.03 (May 2024)',
+        month: 'May 2024',
+        type: 'lts',
+        note: 'Based on stable releases 2023.10 through 2024.02',
+        url: 'https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1e9hsc2bg5mb0n1wu675zqi88gn.htm',
+        items: [
+          { cat: 'new', title: 'Glossary for SAS Information Catalog', body: 'Manage business terms and associate them with assets.' },
+          { cat: 'enhancement', title: 'Analysis Options', body: 'Set options before performing ad hoc analysis on assets.' }
+        ]
+      }
+    ]
+  };
+  
+  renderResults(mockData);
+}
+
+// Event listeners
+document.getElementById('from-version').addEventListener('change', updateCompareButton);
+document.getElementById('to-version').addEventListener('change', updateCompareButton);
+
+// Initialize
+document.addEventListener('DOMContentLoaded', loadVersions);
+</script>
+
+</body>
+</html>

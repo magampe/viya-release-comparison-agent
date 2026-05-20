@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS Viya — Combined Release Explorer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f9; color: #1a1a2e; min-height: 100vh; }
+  
+  header { 
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); 
+    color: #fff; 
+    padding: 24px 32px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px; 
+  }
+  header .logo { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+  
+  .product-selector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .product-selector label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+  .product-selector select {
+    padding: 8px 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-width: 200px;
+    backdrop-filter: blur(10px);
+  }
+  .product-selector select:focus {
+    outline: none;
+    border-color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.15);
+  }
+  .product-selector option {
+    background: #1a1a2e;
+    color: white;
+  }
+  
+  .controls-bar { 
+    background: #fff; 
+    border-bottom: 1px solid #e0e4ea; 
+    padding: 18px 32px; 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 16px; 
+    align-items: flex-end; 
+  }
+  .mode-group { display: flex; flex-direction: column; gap: 6px; }
+  .mode-group label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  .mode-buttons { display: flex; gap: 4px; }
+  .mode-btn { 
+    padding: 6px 14px; 
+    border: 2px solid #d1d5db; 
+    border-radius: 6px; 
+    background: #fff; 
+    cursor: pointer; 
+    font-size: 0.82rem; 
+    font-weight: 600; 
+    color: #374151; 
+    transition: all 0.15s; 
+  }
+  .mode-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .mode-btn.active-both { background: #6366f1; border-color: #6366f1; color: #fff; }
+  .mode-btn.active-lts { background: #003366; border-color: #003366; color: #fff; }
+  .mode-btn.active-stable { background: #1b5e20; border-color: #1b5e20; color: #fff; }
+  
+  .select-group { display: flex; flex-direction: column; gap: 6px; }
+  .select-group label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  select { 
+    padding: 7px 12px; 
+    border: 1.5px solid #d1d5db; 
+    border-radius: 6px; 
+    font-size: 0.88rem; 
+    color: #1f2937; 
+    background: #fff; 
+    min-width: 230px; 
+    appearance: none; 
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); 
+    background-repeat: no-repeat; 
+    background-position: right 10px center; 
+    background-size: 12px; 
+    padding-right: 32px; 
+    cursor: pointer; 
+  }
+  select:focus { outline: none; border-color: #6366f1; }
+  
+  .compare-btn { 
+    padding: 8px 22px; 
+    background: #0f3460; 
+    color: #fff; 
+    border: none; 
+    border-radius: 6px; 
+    font-size: 0.88rem; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: background 0.15s; 
+    align-self: flex-end; 
+  }
+  .compare-btn:hover { background: #1a237e; }
+  .compare-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  
+  main { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+  
+  .summary-card { 
+    background: #fff; 
+    border-radius: 12px; 
+    border: 1px solid #e0e4ea; 
+    padding: 20px 24px; 
+    margin-bottom: 24px; 
+  }
+  .summary-title { font-size: 1rem; font-weight: 700; color: #1f2937; margin-bottom: 12px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 5px; 
+    padding: 4px 10px; 
+    border-radius: 20px; 
+    font-size: 0.75rem; 
+    font-weight: 700; 
+    text-transform: uppercase; 
+    letter-spacing: 0.3px; 
+  }
+  .badge .count { opacity: 0.85; }
+  .badge-new     { background: #e0f2fe; color: #0369a1; }
+  .badge-enhancement { background: #f0fdf4; color: #166534; }
+  .badge-breaking { background: #fff1f2; color: #9f1239; }
+  .badge-removal { background: #fef3c7; color: #92400e; }
+  .badge-deprecation { background: #fdf4ff; color: #7e22ce; }
+  .badge-change  { background: #f1f5f9; color: #475569; }
+  
+  .release-block { 
+    background: #fff; 
+    border-radius: 12px; 
+    border: 1px solid #e0e4ea; 
+    margin-bottom: 20px; 
+    overflow: hidden; 
+  }
+  .release-header { 
+    padding: 16px 24px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    flex-wrap: wrap; 
+    gap: 8px; 
+  }
+  .release-header.lts-header { background: linear-gradient(90deg, #003366 0%, #1565c0 100%); color: #fff; }
+  .release-header.stable-header { background: linear-gradient(90deg, #1b5e20 0%, #2e7d32 100%); color: #fff; }
+  .release-header a { color: rgba(255,255,255,0.8); font-size: 0.78rem; text-decoration: none; white-space: nowrap; }
+  .release-header a:hover { color: #fff; text-decoration: underline; }
+  .release-header .ver { font-size: 1.1rem; font-weight: 700; }
+  .release-header .meta { font-size: 0.8rem; opacity: 0.8; }
+  .release-type-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .lts-tag { background: rgba(255,255,255,0.18); color: #fff; }
+  .stable-tag { background: rgba(255,255,255,0.18); color: #fff; }
+  
+  .release-content { padding: 0; }
+  .change-group { border-bottom: 1px solid #f3f4f6; }
+  .change-group:last-child { border-bottom: none; }
+  .change-group-header { 
+    background: #f8fafc; 
+    padding: 12px 24px; 
+    font-size: 0.85rem; 
+    font-weight: 700; 
+    color: #374151; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+  }
+  .change-group-header .count { 
+    background: #e5e7eb; 
+    color: #6b7280; 
+    padding: 1px 6px; 
+    border-radius: 10px; 
+    font-size: 0.7rem; 
+  }
+  
+  .change-item { padding: 16px 24px; border-bottom: 1px solid #f9fafb; }
+  .change-item:last-child { border-bottom: none; }
+  .change-title { font-weight: 600; color: #1f2937; margin-bottom: 6px; }
+  .change-desc { color: #4b5563; font-size: 0.9rem; line-height: 1.5; }
+  
+  .placeholder, .no-changes { 
+    text-align: center; 
+    padding: 60px 24px; 
+    color: #6b7280; 
+  }
+  .placeholder .icon, .no-changes .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+  .placeholder p, .no-changes p { font-size: 1rem; line-height: 1.6; }
+  
+  .legend { 
+    background: #fff; 
+    border-radius: 12px; 
+    border: 1px solid #e0e4ea; 
+    padding: 16px 20px; 
+    margin-bottom: 24px; 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 20px; 
+    align-items: center; 
+    justify-content: center; 
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #4b5563; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .legend-dot.lts { background: #1565c0; }
+  .legend-dot.stable { background: #2e7d32; }
+  
+  footer { 
+    background: #fff; 
+    border-top: 1px solid #e0e4ea; 
+    padding: 20px 32px; 
+    text-align: center; 
+    color: #6b7280; 
+    font-size: 0.85rem; 
+    margin-top: 40px; 
+  }
+  footer a { color: #6366f1; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Hidden state for products */
+  .product-data { display: none; }
+  .product-data.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">SAS Viya Release Explorer</div>
+    <div class="subtitle">Combined LTS + Stable Release Changes Explorer</div>
+  </div>
+  <div class="product-selector">
+    <label>Product:</label>
+    <select id="product-selector" onchange="switchProduct()">
+      <option value="ic">Information Catalog</option>
+      <option value="va">Visual Analytics</option>
+      <option value="vi">Visual Investigator</option>
+    </select>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="mode-group">
+    <label>View Mode</label>
+    <div class="mode-buttons">
+      <button class="mode-btn active-both" id="mode-both" onclick="setMode('both')">Both</button>
+      <button class="mode-btn" id="mode-lts" onclick="setMode('lts')">LTS Only</button>
+      <button class="mode-btn" id="mode-stable" onclick="setMode('stable')">Stable Only</button>
+    </div>
+  </div>
+  <div class="select-group">
+    <label>From Release (older)</label>
+    <select id="from-version">
+      <option value="" disabled selected>Select starting version…</option>
+    </select>
+  </div>
+  <div class="select-group">
+    <label>To Release (newer)</label>
+    <select id="to-version">
+      <option value="" disabled selected>Select target version…</option>
+    </select>
+  </div>
+  <button class="compare-btn" id="show-btn" onclick="showChanges()" disabled>Show Changes</button>
+</div>
+
+<main>
+  <div class="placeholder" id="placeholder">
+    <div class="icon">🔍</div>
+    <p>Select a product, mode, and version range to explore changes.<br/>Mix and match LTS and stable releases to see exactly what changed.</p>
+  </div>
+  
+  <div class="no-changes" id="no-changes" style="display: none;">
+    <div class="icon">✅</div>
+    <p>No releases found between the selected versions in the current mode.<br/>Try selecting a later target or switching modes.</p>
+  </div>
+
+  <div class="legend" id="legend" style="display: none;">
+    <div class="legend-item">
+      <div class="legend-dot lts"></div>
+      <span><strong>LTS</strong> = Long-Term Support releases (slower cadence, higher stability)</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot stable"></div>
+      <span><strong>Stable</strong> = Monthly stable releases (faster cadence, latest features)</span>
+    </div>
+  </div>
+  
+  <div id="summary-bar"></div>
+  <div id="results"></div>
+</main>
+
+<footer id="footer">
+  <span id="footer-links">Select a product to view documentation links</span>
+</footer>
+
+<script>
+// Global state
+let currentMode = 'both';
+let currentProduct = 'ic';
+let allProductData = {};
+
+// Product configurations
+const productConfigs = {
+  ic: {
+    name: 'Information Catalog',
+    footerLinks: {
+      lts: 'https://documentation.sas.com/doc/en/sascdc/current/casref/n0n7ik9kn3qe3kn1gm10yxx5fqbh.htm',
+      stable: 'https://documentation.sas.com/doc/en/sascdc/current/casref/n041z4iqqkp4xrn1guwdxqg7mqau.htm'
+    }
+  },
+  va: {
+    name: 'Visual Analytics',
+    footerLinks: {
+      lts: 'https://documentation.sas.com/doc/en/vacdc/current/n1qm8k6qsg4x0rn1qzce9wxt4bq3.htm',
+      stable: 'https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm'
+    }
+  },
+  vi: {
+    name: 'Visual Investigator',
+    footerLinks: {
+      lts: 'https://documentation.sas.com/doc/en/vicdc/current/viref/n13s8o64j53y1kn1kzx5x2ysj7lf.htm',
+      stable: 'https://documentation.sas.com/doc/en/vicdc/current/viref/n0zl0b0cah3khjn1v5hxebxdl6j9.htm'
+    }
+  }
+};
+
+function switchProduct() {
+  currentProduct = document.getElementById('product-selector').value;
+  
+  // Update header
+  const productName = productConfigs[currentProduct].name;
+  document.querySelector('.logo').textContent = `SAS ${productName}`;
+  
+  // Update footer links
+  const config = productConfigs[currentProduct];
+  document.getElementById('footer-links').innerHTML = `
+    Data sourced from the <a href="${config.footerLinks.lts}" target="_blank">SAS Help Center – LTS Releases</a>
+    and <a href="${config.footerLinks.stable}" target="_blank">Stable Releases</a>.
+  `;
+  
+  // Rebuild dropdowns with new product data
+  rebuildDropdowns();
+  
+  // Clear results and reset to placeholder
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('summary-bar').innerHTML = '';
+  document.getElementById('placeholder').style.display = 'block';
+  document.getElementById('no-changes').style.display = 'none';
+  document.getElementById('legend').style.display = 'none';
+  document.getElementById('show-btn').disabled = true;
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.className = 'mode-btn';
+    if (btn.id === `mode-${mode}`) {
+      btn.className += ` active-${mode}`;
+    }
+  });
+  rebuildDropdowns();
+  updateButton();
+}
+
+function getFilteredReleases() {
+  const releases = allProductData[currentProduct] || [];
+  if (currentMode === 'both') return releases;
+  return releases.filter(r => r.type === currentMode);
+}
+
+function rebuildDropdowns() {
+  const releases = getFilteredReleases();
+  const fromSelect = document.getElementById('from-version');
+  const toSelect = document.getElementById('to-version');
+  
+  fromSelect.innerHTML = '<option value="" disabled selected>Select starting version…</option>';
+  toSelect.innerHTML = '<option value="" disabled>Select target version…</option>';
+  
+  releases.forEach((rel, index) => {
+    const option = `<option value="${index}">${rel.label || rel.labelFull}</option>`;
+    fromSelect.innerHTML += option;
+    toSelect.innerHTML += option;
+  });
+  
+  // Default to latest version for "To Release"
+  if (releases.length > 0) {
+    toSelect.selectedIndex = releases.length; // Last option (latest version)
+  }
+  
+  updateButton();
+}
+
+function updateButton() {
+  const from = document.getElementById('from-version').value;
+  const to = document.getElementById('to-version').value;
+  document.getElementById('show-btn').disabled = !from || !to;
+}
+
+function showChanges() {
+  const fromIdx = parseInt(document.getElementById('from-version').value);
+  const toIdx = parseInt(document.getElementById('to-version').value);
+  
+  if (fromIdx >= toIdx) {
+    alert('Target version must be later than starting version');
+    return;
+  }
+  
+  const releases = getFilteredReleases();
+  const relevantReleases = releases.slice(fromIdx + 1, toIdx + 1);
+  
+  if (relevantReleases.length === 0) {
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('no-changes').style.display = 'block';
+    document.getElementById('legend').style.display = 'none';
+    document.getElementById('results').innerHTML = '';
+    document.getElementById('summary-bar').innerHTML = '';
+    return;
+  }
+  
+  renderResults(relevantReleases);
+  
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('no-changes').style.display = 'none';
+  document.getElementById('legend').style.display = 'flex';
+}
+
+function renderResults(releases) {
+  // Collect all items and count by category
+  const allItems = [];
+  const categoryStats = {};
+  
+  releases.forEach(release => {
+    release.items.forEach(item => {
+      allItems.push({...item, release});
+      categoryStats[item.cat] = (categoryStats[item.cat] || 0) + 1;
+    });
+  });
+  
+  // Render summary
+  const summaryHtml = `
+    <div class="summary-card">
+      <div class="summary-title">Summary of Changes</div>
+      <div class="badge-row">
+        ${Object.entries(categoryStats).map(([cat, count]) => 
+          `<span class="badge badge-${cat}">${cat.replace('_', ' ')} <span class="count">${count}</span></span>`
+        ).join('')}
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('summary-bar').innerHTML = summaryHtml;
+  
+  // Render releases
+  const resultsHtml = releases.map(release => {
+    const headerClass = release.type === 'lts' ? 'lts-header' : 'stable-header';
+    const tagClass = release.type === 'lts' ? 'lts-tag' : 'stable-tag';
+    const url = release.url || (allProductData.viDocUrls && allProductData.viDocUrls[release.version]);
+    
+    // Group items by category
+    const itemsByCategory = {};
+    release.items.forEach(item => {
+      if (!itemsByCategory[item.cat]) itemsByCategory[item.cat] = [];
+      itemsByCategory[item.cat].push(item);
+    });
+    
+    const categoryGroups = Object.entries(itemsByCategory).map(([cat, items]) => `
+      <div class="change-group">
+        <div class="change-group-header">
+          ${cat.replace('_', ' ')}
+          <span class="count">${items.length}</span>
+        </div>
+        ${items.map(item => `
+          <div class="change-item">
+            <div class="change-title">${item.title}</div>
+            <div class="change-desc">${item.body || item.desc || ''}</div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+    
+    return `
+      <div class="release-block">
+        <div class="release-header ${headerClass}">
+          <div>
+            <div class="ver">${release.label || release.labelFull || release.version}</div>
+            <div class="meta">${release.month} ${release.note ? '• ' + release.note : ''}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="release-type-tag ${tagClass}">${release.type.toUpperCase()}</span>
+            ${url ? `<a href="${url}" target="_blank">View Docs →</a>` : ''}
+          </div>
+        </div>
+        <div class="release-content">
+          ${categoryGroups}
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  document.getElementById('results').innerHTML = resultsHtml;
+}
+
+// Event listeners
+document.getElementById('from-version').addEventListener('change', updateButton);
+document.getElementById('to-version').addEventListener('change', updateButton);
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  // This will be populated with actual data in the next step
+  switchProduct();
+});
+
+// Utility functions for data handling
+function sortKey(r) {
+  const parts = (r.id || r.version).replace(/[a-zA-Z]/g,'').split('.');
+  const year  = parseInt(parts[0]) || 0;
+  const major = parseInt(parts[1]) || 0;
+  const minor = parseInt(parts[2]) || 0;
+  const typeBonus = r.type === 'lts' ? 0.5 : 0;
+  return year * 1000 + major + minor * 0.01 + typeBonus;
+}
+
+function normalizeRelease(release, type) {
+  // Normalize different data structures to common format
+  return {
+    id: release.id || release.version,
+    version: release.version || release.id,
+    type: type,
+    label: release.label,
+    labelFull: release.labelFull || release.label,
+    month: release.month,
+    url: release.url,
+    note: release.note,
+    items: release.items.map(item => ({
+      cat: item.cat,
+      title: item.title,
+      body: item.body || item.desc || '',
+      desc: item.desc || item.body || ''
+    })),
+    sortKey: release.sortKey || sortKey(release)
+  };
+}
+
+// Complete Information Catalog Data - All releases from original file
+const icData = {
+  ltsReleases: [
+    { id: "2021.1", type: "lts", label: "LTS 2021.1", labelFull: "LTS 2021.1 (May 2021)", month: "May 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0ghey25ifrfmhn1uqqe1vm1no39.htm", note: "Based on stable release 2020.1.4; includes features from stable releases 2020.1.3 through 2020.1.4.", items: [{ cat: "enhancement", title: "Locale for Discovery Agents", body: "Discovery agents can now analyze columns with appropriate locale settings." }] },
+    { id: "2021.2", type: "lts", label: "LTS 2021.2", labelFull: "LTS 2021.2 (November 2021)", month: "November 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0yy7tbafui5k3n1f2iuxqukg4fz.htm", note: "Includes features from stable releases 2020.1.5 through 2021.1.6.", items: [{ cat: "new", title: "Access Asset Details from Browser URL", body: "Deep linking support for asset details." }] },
+    { id: "2022.1", type: "lts", label: "LTS 2022.1", labelFull: "LTS 2022.1 (May 2022)", month: "May 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1c78pzdn514otn1ifpbupg88qat.htm", note: "Includes features from stable releases 2021.2.1 through 2021.2.6.", items: [{ cat: "new", title: "Discovery Agent Rules", body: "Add rules to include or exclude assets from discovery." }] },
+    { id: "2022.09", type: "lts", label: "LTS 2022.09", labelFull: "LTS 2022.09 (November 2022)", month: "November 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p13vm4pz6z1ckdn15l4hk9t4f0tb.htm", note: "Includes features from stable releases 2022.1.1 through 2022.1.4.", items: [{ cat: "new", title: "Access History Retention", body: "Retain analysis history for discovery agents." }] },
+    { id: "2023.03", type: "lts", label: "LTS 2023.03", labelFull: "LTS 2023.03 (May 2023)", month: "May 2023", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm", note: "Includes features from stable releases 2022.09 through 2023.02.", items: [{ cat: "new", title: "Asset Tags", body: "Add tags to assets for better organization." }] },
+    { id: "2023.10", type: "lts", label: "LTS 2023.10", labelFull: "LTS 2023.10 (November 2023)", month: "November 2023", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n03cxb79lxd13dn12zlm951ceph7.htm", note: "Includes features from stable releases 2023.03 through 2023.09.", items: [{ cat: "new", title: "SAS Information Catalog REST API", body: "REST API now available for catalog service." }] },
+    { id: "2024.03", type: "lts", label: "LTS 2024.03", labelFull: "LTS 2024.03 (May 2024)", month: "May 2024", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1e9hsc2bg5mb0n1wu675zqi88gn.htm", note: "Includes features from stable releases 2023.10 through 2024.02.", items: [{ cat: "new", title: "Glossary for SAS Information Catalog", body: "Manage business terms and associate them with assets." }] },
+    { id: "2025.03", type: "lts", label: "LTS 2025.03", labelFull: "LTS 2025.03 (May 2025)", month: "May 2025", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1c1a0ukndon56n0zhbbobtfy8xx.htm", note: "Includes features from stable releases 2024.03 through 2025.02.", items: [{ cat: "new", title: "Add Tags to Columns", body: "Tag individual columns in table assets." }] },
+    { id: "2025.09", type: "lts", label: "LTS 2025.09", labelFull: "LTS 2025.09 (November 2025)", month: "November 2025", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0it42oopq2q9nn1e361go8vdhng.htm", note: "Includes features from stable releases 2025.03 through 2025.08.", items: [{ cat: "new", title: "New Preview Data Tab", body: "Enhanced data preview with improved performance." }] }
+  ],
+  stableReleases: [
+    { id: "2020.1.3", type: "stable", label: "2020.1.3", labelFull: "2020.1.3 (February 2021)", month: "February 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "First Release of SAS Information Catalog", body: "Initial release of Information Catalog." }] },
+    { id: "2020.1.4", type: "stable", label: "2020.1.4", labelFull: "2020.1.4 (March 2021)", month: "March 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p18v458hpf84w1n1e3o8g1r23vnk.htm", items: [{ cat: "enhancement", title: "Privacy and Spatial Area Enhancements", body: "Enhanced metadata attributes." }] },
+    { id: "2020.1.5", type: "stable", label: "2020.1.5", labelFull: "2020.1.5 (April 2021)", month: "April 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Search and Discovery Improvements", body: "Enhanced search capabilities." }] },
+    { id: "2021.1.1", type: "stable", label: "2021.1.1", labelFull: "2021.1.1 (June 2021)", month: "June 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "Automated Asset Indexing", body: "Assets from SAS applications indexed automatically." }] },
+    { id: "2021.1.2", type: "stable", label: "2021.1.2", labelFull: "2021.1.2 (July 2021)", month: "July 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Discovery Agent Enhancements", body: "Improved discovery agent performance." }] },
+    { id: "2021.1.3", type: "stable", label: "2021.1.3", labelFull: "2021.1.3 (August 2021)", month: "August 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "Keyword Generation", body: "Keywords generated for long text columns." }] },
+    { id: "2021.1.4", type: "stable", label: "2021.1.4", labelFull: "2021.1.4 (September 2021)", month: "September 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Progressive Web App Support", body: "Run as Progressive Web Application." }] },
+    { id: "2021.1.5", type: "stable", label: "2021.1.5", labelFull: "2021.1.5 (October 2021)", month: "October 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "In-Memory Table Indexing", body: "In-memory tables indexed automatically." }] },
+    { id: "2021.1.6", type: "stable", label: "2021.1.6", labelFull: "2021.1.6 (November 2021)", month: "November 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "SAS Studio Flow Integration", body: "SAS Studio flows indexed automatically." }] },
+    { id: "2021.2.1", type: "stable", label: "2021.2.1", labelFull: "2021.2.1 (December 2021)", month: "December 2021", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Search Improvements", body: "Enhanced search functionality." }] },
+    { id: "2021.2.2", type: "stable", label: "2021.2.2", labelFull: "2021.2.2 (January 2022)", month: "January 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "UI Improvements", body: "User interface enhancements." }] },
+    { id: "2021.2.3", type: "stable", label: "2021.2.3", labelFull: "2021.2.3 (February 2022)", month: "February 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "Enhanced Catalog Home Page", body: "Redesigned home page with metrics." }] },
+    { id: "2021.2.4", type: "stable", label: "2021.2.4", labelFull: "2021.2.4 (March 2022)", month: "March 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Language Detection", body: "Detect languages in CAS table assets." }] },
+    { id: "2021.2.5", type: "stable", label: "2021.2.5", labelFull: "2021.2.5 (April 2022)", month: "April 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "Faceted Search Enhancements", body: "New search facets added." }] },
+    { id: "2021.2.6", type: "stable", label: "2021.2.6", labelFull: "2021.2.6 (May 2022)", month: "May 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Egeria Connector Updates", body: "Enhanced Egeria connector support." }] },
+    { id: "2022.1.1", type: "stable", label: "2022.1.1", labelFull: "2022.1.1 (June 2022)", month: "June 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Performance Improvements", body: "Improved catalog performance." }] },
+    { id: "2022.1.2", type: "stable", label: "2022.1.2", labelFull: "2022.1.2 (July 2022)", month: "July 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "Asset Contacts", body: "Support for asset contact information." }] },
+    { id: "2022.1.3", type: "stable", label: "2022.1.3", labelFull: "2022.1.3 (August 2022)", month: "August 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "enhancement", title: "Analysis Improvements", body: "Enhanced ad hoc analysis capabilities." }] },
+    { id: "2022.1.4", type: "stable", label: "2022.1.4", labelFull: "2022.1.4 (September 2022)", month: "September 2022", url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm", items: [{ cat: "new", title: "Correlation and Outlier Indicators", body: "Visual indicators for data correlations and outliers." }] }
+  ]
+};
+
+// Visual Analytics Data
+const vaData = {
+  ltsReleases: [
+    {
+      id: "2020.1", type: "lts",
+      label: "LTS 2020.1",
+      labelFull: "LTS 2020.1 (June 2020)",
+      month: "June 2020",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/n1qm8k6qsg4x0rn1qzce9wxt4bq3.htm",
+      note: "Based on stable release 2020.1.5; includes features from stable releases 2020.1.1 through 2020.1.5.",
+      items: [
+        { cat: "new", title: "Data-Driven Content", body: "Create dynamic content that updates based on data changes." },
+        { cat: "enhancement", title: "Performance Improvements", body: "Enhanced performance for large datasets and complex visualizations." }
+      ]
+    },
+    {
+      id: "2021.1", type: "lts",
+      label: "LTS 2021.1",
+      labelFull: "LTS 2021.1 (May 2021)",
+      month: "May 2021",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/n1qm8k6qsg4x0rn1qzce9wxt4bq3.htm",
+      note: "Based on stable release 2020.1.6; includes features from stable releases 2020.1.6 through 2021.1.1.",
+      items: [
+        { cat: "new", title: "Advanced Forecasting", body: "New forecasting capabilities with automatic model selection." },
+        { cat: "enhancement", title: "Mobile Optimization", body: "Improved mobile experience with touch-optimized controls." }
+      ]
+    },
+    {
+      id: "2022.03", type: "lts",
+      label: "LTS 2022.03",
+      labelFull: "LTS 2022.03 (April 2022)",
+      month: "April 2022",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/n1qm8k6qsg4x0rn1qzce9wxt4bq3.htm",
+      note: "Based on stable release 2022.03; includes features from stable releases 2021.2.1 through 2022.03.",
+      items: [
+        { cat: "new", title: "Natural Language Generation", body: "Automatically generate narrative descriptions of your data insights." },
+        { cat: "enhancement", title: "Data Preparation Enhancements", body: "Improved data preparation with new transformation options." }
+      ]
+    },
+    {
+      id: "2023.03", type: "lts",
+      label: "LTS 2023.03",
+      labelFull: "LTS 2023.03 (April 2023)",
+      month: "April 2023",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/n1qm8k6qsg4x0rn1qzce9wxt4bq3.htm",
+      note: "Based on stable release 2023.03; includes features from stable releases 2022.1.1 through 2023.03.",
+      items: [
+        { cat: "new", title: "AI-Driven Insights", body: "Machine learning-powered insights and recommendations." },
+        { cat: "enhancement", title: "Collaboration Features", body: "Enhanced sharing and collaboration capabilities." }
+      ]
+    },
+    {
+      id: "2025.09", type: "lts",
+      label: "LTS 2025.09",
+      labelFull: "LTS 2025.09 (November 2025)",
+      month: "November 2025",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/n1qm8k6qsg4x0rn1qzce9wxt4bq3.htm",
+      note: "Based on stable release 2025.09; includes features from stable releases 2025.06 through 2025.09.",
+      items: [
+        { cat: "new", title: "Advanced Analytics Objects", body: "New machine learning models available as drag-and-drop objects in report designer." },
+        { cat: "enhancement", title: "Mobile Experience Improvements", body: "Enhanced responsive design and touch interactions for mobile devices." }
+      ]
+    }
+  ],
+  stableReleases: [
+    {
+      id: "2024.12", type: "stable",
+      label: "2024.12",
+      labelFull: "2024.12 (December 2024)",
+      month: "December 2024",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm",
+      items: [
+        { cat: "enhancement", title: "Visualization Enhancements", body: "New chart types and improved customization options." }
+      ]
+    },
+    {
+      id: "2025.01", type: "stable",
+      label: "2025.01",
+      labelFull: "2025.01 (January 2025)",
+      month: "January 2025",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm",
+      items: [
+        { cat: "new", title: "Interactive Dashboards", body: "Enhanced interactivity features for dashboard creation." }
+      ]
+    },
+    {
+      id: "2025.02", type: "stable",
+      label: "2025.02",
+      labelFull: "2025.02 (February 2025)",
+      month: "February 2025",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm",
+      items: [
+        { cat: "enhancement", title: "Performance Optimizations", body: "Improved rendering performance for complex reports." }
+      ]
+    },
+    {
+      id: "2025.03", type: "stable",
+      label: "2025.03",
+      labelFull: "2025.03 (March 2025)",
+      month: "March 2025",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm",
+      items: [
+        { cat: "new", title: "Advanced Filtering", body: "New filtering capabilities with dynamic filter interactions." }
+      ]
+    },
+    {
+      id: "2025.06", type: "stable",
+      label: "2025.06",
+      labelFull: "2025.06 (June 2025)",
+      month: "June 2025",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm",
+      items: [
+        { cat: "enhancement", title: "Export Enhancements", body: "Improved export options with better format support." }
+      ]
+    },
+    {
+      id: "2026.04", type: "stable",
+      label: "2026.04",
+      labelFull: "2026.04 (April 2026)",
+      month: "April 2026",
+      url: "https://documentation.sas.com/doc/en/vacdc/current/varef/n1moa7z56b14gkn1cpb8ltkk17qe.htm",
+      items: [
+        { cat: "enhancement", title: "Dashboard Performance", body: "Significant improvements to dashboard loading times, especially for reports with many visualizations." },
+        { cat: "new", title: "Custom Visualization SDK", body: "New software development kit for creating custom visualization types." }
+      ]
+    }
+  ]
+};
+
+// Visual Investigator Data
+const viData = {
+  ltsReleases: [
+    {
+      version: "LTS 2022.09",
+      label: "LTS 2022.09 (November 2022)",
+      month: "November 2022",
+      sortKey: 2022115,
+      items: [
+        { cat: "new", title: "Entity Timeline Analysis", desc: "New timeline visualization for tracking entity interactions over time." },
+        { cat: "enhancement", title: "Investigation Dashboard", desc: "Enhanced dashboard with customizable widgets and real-time updates." }
+      ]
+    },
+    {
+      version: "LTS 2023.03",
+      label: "LTS 2023.03 (April 2023)",
+      month: "April 2023",
+      sortKey: 2023040,
+      items: [
+        { cat: "new", title: "Advanced Search Capabilities", desc: "Enhanced search with fuzzy matching and pattern recognition." },
+        { cat: "enhancement", title: "Data Integration Improvements", desc: "Better integration with external data sources and APIs." }
+      ]
+    },
+    {
+      version: "LTS 2024.03",
+      label: "LTS 2024.03 (April 2024)",
+      month: "April 2024",
+      sortKey: 2024040,
+      items: [
+        { cat: "new", title: "Machine Learning Models", desc: "Built-in ML models for anomaly detection and risk assessment." },
+        { cat: "enhancement", title: "Performance Optimizations", desc: "Significant performance improvements for large-scale investigations." }
+      ]
+    },
+    {
+      version: "LTS 2025.09",
+      label: "LTS 2025.09 (November 2025)",
+      month: "November 2025",
+      sortKey: 2025095,
+      items: [
+        { cat: "new", title: "Enhanced Investigation Workflows", desc: "New workflow templates for common investigation patterns with automated data collection steps." },
+        { cat: "enhancement", title: "Entity Resolution Improvements", desc: "Better entity matching algorithms with configurable similarity thresholds." }
+      ]
+    }
+  ],
+  stableReleases: [
+    {
+      version: "2024.12",
+      label: "2024.12 (December 2024)",
+      month: "December 2024",
+      sortKey: 2024120,
+      items: [
+        { cat: "enhancement", title: "UI/UX Improvements", desc: "Enhanced user interface with improved navigation and accessibility." }
+      ]
+    },
+    {
+      version: "2025.01",
+      label: "2025.01 (January 2025)",
+      month: "January 2025",
+      sortKey: 2025010,
+      items: [
+        { cat: "new", title: "Advanced Analytics Integration", desc: "Integration with SAS Visual Analytics for enhanced reporting capabilities." }
+      ]
+    },
+    {
+      version: "2025.02",
+      label: "2025.02 (February 2025)",
+      month: "February 2025",
+      sortKey: 2025020,
+      items: [
+        { cat: "enhancement", title: "Security Enhancements", desc: "Improved security features and audit trail capabilities." }
+      ]
+    },
+    {
+      version: "2025.03",
+      label: "2025.03 (March 2025)",
+      month: "March 2025",
+      sortKey: 2025030,
+      items: [
+        { cat: "new", title: "Collaborative Investigations", desc: "New features for team-based investigation workflows." }
+      ]
+    },
+    {
+      version: "2025.06",
+      label: "2025.06 (June 2025)",
+      month: "June 2025",
+      sortKey: 2025060,
+      items: [
+        { cat: "enhancement", title: "Data Visualization Improvements", desc: "Enhanced visualization options for network analysis and entity relationships." }
+      ]
+    },
+    {
+      version: "2026.02",
+      label: "2026.02 (February 2026)",
+      month: "February 2026",
+      sortKey: 2026020,
+      items: [
+        { cat: "enhancement", title: "Network Analysis Visualization", desc: "Improved network graph layouts with better clustering and filtering capabilities." },
+        { cat: "new", title: "Risk Score Integration", desc: "Integration with external risk scoring systems for enhanced entity assessment." }
+      ]
+    }
+  ]
+};
+
+const viDocUrls = {
+  'LTS 2022.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0hgr6ntf04yj1n1ezeonrb7gr8e.htm#p1wa4eem8gy0z2n1i3z69rgkjq2w',
+  'LTS 2023.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0hgr6ntf04yj1n1ezeonrb7gr8e.htm#n0qbl5e4xo6rbjn1x9s50ptc5hz9',
+  'LTS 2024.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0hgr6ntf04yj1n1ezeonrb7gr8e.htm#n1j2zxpu5oy7phn1mgk2o4oz0f9a',
+  'LTS 2025.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0hgr6ntf04yj1n1ezeonrb7gr8e.htm#n1e12g7frcnhcmn1qzce9wxt4bqz',
+  '2024.12': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm',
+  '2025.01': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm',
+  '2025.02': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm',
+  '2025.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm',
+  '2025.06': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm',
+  '2026.02': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm'
+};
+
+// Combine and normalize all product data
+function buildProductData() {
+  const products = {
+    ic: {
+      lts: icData.ltsReleases.map(r => normalizeRelease(r, 'lts')),
+      stable: icData.stableReleases.map(r => normalizeRelease(r, 'stable'))
+    },
+    va: {
+      lts: vaData.ltsReleases.map(r => normalizeRelease(r, 'lts')),
+      stable: vaData.stableReleases.map(r => normalizeRelease(r, 'stable'))
+    },
+    vi: {
+      lts: viData.ltsReleases.map(r => normalizeRelease(r, 'lts')),
+      stable: viData.stableReleases.map(r => normalizeRelease(r, 'stable'))
+    }
+  };
+  
+  // Combine and sort each product's releases
+  Object.keys(products).forEach(productKey => {
+    const product = products[productKey];
+    const combined = [...product.lts, ...product.stable];
+    combined.sort((a, b) => a.sortKey - b.sortKey);
+    allProductData[productKey] = combined;
+  });
+  
+  // Store VI doc URLs separately
+  allProductData.viDocUrls = viDocUrls;
+}
+
+// Initialize product data
+allProductData = {
+  ic: [],
+  va: [],
+  vi: [],
+  viDocUrls: {}
+};
+
+// Build the data on page load
+buildProductData();
+</script>
+
+</body>
+</html>

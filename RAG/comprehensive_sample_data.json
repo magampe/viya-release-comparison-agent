@@ -1,0 +1,226 @@
+{
+  "ic": {
+    "ltsReleases": [
+      {
+        "id": "2022.09",
+        "month": "September 2022",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Data Quality Integration",
+            "body": "Enhanced data quality assessment and monitoring capabilities integrated into the catalog interface for better data governance."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Search Performance",
+            "body": "Improved search performance with enhanced indexing and query optimization for faster asset discovery."
+          }
+        ]
+      },
+      {
+        "id": "2023.03",
+        "month": "May 2023",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Asset Tags",
+            "body": "You can add tags to one or more assets included in your SAS Information Catalog instance. These tags can help you collaborate with other users in your organization and improve your data discovery process."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Topic Summaries",
+            "body": "The database asset summary now includes information about the topic of the data contained in the database. This information identifies a topic, a parent topic, and the most important keywords associated with the data."
+          }
+        ]
+      },
+      {
+        "id": "2024.03",
+        "month": "May 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1e9hsc2bg5mb0n1wu675zqi88gn.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Glossary for SAS Information Catalog",
+            "body": "Glossary is a component that enables you to manage business terms and associate them with SAS Information Catalog assets. It supports a collaborative approach to managing this information."
+          },
+          {
+            "cat": "breaking",
+            "title": "API Changes",
+            "body": "Some REST API endpoints have been deprecated. Update your integrations to use the new endpoints."
+          }
+        ]
+      },
+      {
+        "id": "2024.12",
+        "month": "December 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1e9hsc2bg5mb0n1wu675zqi88gn.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Lineage Visualization",
+            "body": "New interactive lineage visualization showing end-to-end data flow relationships with enhanced filtering and navigation capabilities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Machine Learning Model Integration",
+            "body": "Direct integration with SAS Model Manager for cataloging and tracking machine learning models and their data dependencies."
+          }
+        ]
+      }
+    ],
+    "stableReleases": [
+      {
+        "id": "2024.12",
+        "month": "December 2024",
+        "url": "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "UI Improvements",
+            "body": "Enhanced user interface with improved navigation and accessibility features."
+          }
+        ]
+      }
+    ]
+  },
+  "va": {
+    "ltsReleases": [
+      {
+        "id": "2022.09",
+        "month": "September 2022",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Custom Graph Templates",
+            "body": "Create and save custom visualization templates that can be reused across reports and shared with other users."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Mobile Responsive Design",
+            "body": "Reports now automatically adapt to mobile devices with improved touch interactions and responsive layouts."
+          }
+        ]
+      },
+      {
+        "id": "2023.10",
+        "month": "October 2023",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Natural Language Query",
+            "body": "Ask questions about your data in plain English and automatically generate appropriate visualizations and insights."
+          },
+          {
+            "cat": "breaking",
+            "title": "Legacy Widget Deprecation",
+            "body": "Several legacy visualization widgets have been deprecated. Migrate to the new unified visualization framework."
+          }
+        ]
+      },
+      {
+        "id": "2024.03",
+        "month": "May 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Analytics Objects",
+            "body": "Machine learning models are now available as drag-and-drop objects in the report designer, making advanced analytics more accessible."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Real-time Data Streaming",
+            "body": "Support for real-time data streaming with automatic visualization updates and alerting capabilities."
+          }
+        ]
+      }
+    ],
+    "stableReleases": [
+      {
+        "id": "2024.10",
+        "month": "October 2024",
+        "url": "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0dn87a0j1jrzin1uk2j08j0b7k8.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Performance Optimization",
+            "body": "Significant performance improvements for large datasets and complex visualizations."
+          }
+        ]
+      }
+    ]
+  },
+  "vi": {
+    "ltsReleases": [
+      {
+        "id": "2022.09",
+        "month": "September 2022",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Advanced Pattern Recognition",
+            "body": "Enhanced algorithms for detecting suspicious patterns and anomalies in financial transactions and network activities."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Investigation Workflow",
+            "body": "Streamlined investigation workflow with automated case creation and assignment capabilities."
+          }
+        ]
+      },
+      {
+        "id": "2023.03",
+        "month": "March 2023",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Social Network Analysis",
+            "body": "Advanced social network analysis capabilities for identifying relationships and communities in complex datasets."
+          },
+          {
+            "cat": "breaking",
+            "title": "Database Schema Changes",
+            "body": "Updates to the underlying database schema require migration scripts for existing installations."
+          }
+        ]
+      },
+      {
+        "id": "2024.03",
+        "month": "March 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "new",
+            "title": "Machine Learning Integration",
+            "body": "Direct integration with SAS Viya machine learning capabilities for predictive analytics in investigations."
+          },
+          {
+            "cat": "enhancement",
+            "title": "Cloud-Native Architecture",
+            "body": "Full migration to cloud-native architecture with improved scalability and performance."
+          }
+        ]
+      }
+    ],
+    "stableReleases": [
+      {
+        "id": "2024.06",
+        "month": "June 2024",
+        "url": "https://documentation.sas.com/doc/en/vicdc/v_037/viwn/titlepage.htm",
+        "items": [
+          {
+            "cat": "enhancement",
+            "title": "Security Enhancements",
+            "body": "Additional security features including advanced encryption and audit logging."
+          }
+        ]
+      }
+    ]
+  }
+}

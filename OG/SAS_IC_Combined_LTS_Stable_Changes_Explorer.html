@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAS® Information Catalog — Combined Changes Explorer (LTS + Stable)</title>
+  <style>
+    :root {
+      --sas-blue: #0275d8;
+      --sas-dark: #003366;
+      --sas-light-bg: #f4f7fb;
+      --sas-border: #d0dce8;
+      --sas-accent: #e8f0f9;
+      --lts-bg: #e8f0fa;
+      --lts-border: #4a7fc1;
+      --stable-bg: #e8f5e9;
+      --stable-border: #43a047;
+      --critical-bg: #fff3cd;
+      --critical-border: #f0ad4e;
+      --removal-bg: #fdf2f2;
+      --removal-border: #e57373;
+      --new-bg: #f0fdf4;
+      --new-border: #66bb6a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--sas-light-bg);
+      color: #222;
+      line-height: 1.6;
+    }
+    header {
+      background: var(--sas-dark);
+      color: white;
+      padding: 20px 32px;
+    }
+    header .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+    header .subtitle { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+    .controls {
+      background: white;
+      border-bottom: 2px solid var(--sas-border);
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-end;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    .control-group label { font-size: 0.78rem; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+    .control-group select {
+      padding: 10px 40px 10px 14px;
+      font-size: 0.95rem;
+      border: 2px solid var(--sas-border);
+      border-radius: 6px;
+      background: white;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23555' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      min-width: 240px;
+      color: #222;
+    }
+    .control-group select:focus { outline: none; border-color: var(--sas-blue); }
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 8px 16px;
+      border: 2px solid var(--sas-border);
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      transition: all 0.15s;
+    }
+    .mode-btn:hover { border-color: var(--sas-blue); color: var(--sas-blue); }
+    .mode-btn.active-lts { background: var(--lts-bg); border-color: var(--lts-border); color: var(--lts-border); }
+    .mode-btn.active-stable { background: var(--stable-bg); border-color: var(--stable-border); color: #2e7d32; }
+    .mode-btn.active-both { background: #fff8e1; border-color: #f9a825; color: #e65100; }
+    .btn-show {
+      padding: 10px 28px;
+      background: var(--sas-blue);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-show:hover { background: var(--sas-dark); }
+    .btn-show:disabled { background: #aaa; cursor: default; }
+    .badge-lts {
+      display: inline-block;
+      background: var(--lts-bg);
+      color: var(--lts-border);
+      border: 1px solid var(--lts-border);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-stable {
+      display: inline-block;
+      background: var(--stable-bg);
+      color: #2e7d32;
+      border: 1px solid var(--stable-border);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    #summary-bar {
+      display: none;
+      background: var(--sas-accent);
+      border-bottom: 1px solid var(--sas-border);
+      padding: 12px 32px;
+      font-size: 0.95rem;
+    }
+    #summary-bar .path { font-weight: 700; color: var(--sas-dark); }
+    #summary-bar .meta { color: #555; margin-left: 8px; font-size: 0.88rem; }
+    main { padding: 28px 32px; max-width: 980px; margin: 0 auto; }
+    #placeholder {
+      text-align: center;
+      padding: 80px 32px;
+      color: #888;
+    }
+    #placeholder .icon { font-size: 3rem; margin-bottom: 16px; }
+    #placeholder p { font-size: 1.05rem; }
+    .release-section {
+      background: white;
+      border: 1px solid var(--sas-border);
+      border-radius: 10px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .release-section.type-lts { border-left: 4px solid var(--lts-border); }
+    .release-section.type-stable { border-left: 4px solid var(--stable-border); }
+    .release-header {
+      color: white;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .release-header.lts-header { background: var(--sas-dark); }
+    .release-header.stable-header { background: #1b5e20; }
+    .release-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .release-header a { color: rgba(255,255,255,0.75); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+    .release-header a:hover { color: white; }
+    .release-body { padding: 18px 20px; }
+    .category-block { margin-bottom: 18px; }
+    .category-block:last-child { margin-bottom: 0; }
+    .category-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .cat-new .category-title { background: var(--new-bg); color: #2e7d32; border: 1px solid var(--new-border); }
+    .cat-enhancement .category-title { background: #e8f4fd; color: #1565c0; border: 1px solid #90caf9; }
+    .cat-breaking .category-title { background: var(--critical-bg); color: #b45309; border: 1px solid var(--critical-border); }
+    .cat-removal .category-title { background: var(--removal-bg); color: #c62828; border: 1px solid var(--removal-border); }
+    .cat-deprecation .category-title { background: #fdf4e7; color: #795548; border: 1px solid #ffcc80; }
+    .cat-change .category-title { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+    .feature-item {
+      border-left: 3px solid var(--sas-border);
+      padding: 9px 14px;
+      margin-bottom: 8px;
+      border-radius: 0 6px 6px 0;
+      background: #fafafa;
+    }
+    .cat-new .feature-item { border-left-color: var(--new-border); background: var(--new-bg); }
+    .cat-enhancement .feature-item { border-left-color: #90caf9; background: #e8f4fd; }
+    .cat-breaking .feature-item { border-left-color: var(--critical-border); background: var(--critical-bg); }
+    .cat-removal .feature-item { border-left-color: var(--removal-border); background: var(--removal-bg); }
+    .cat-deprecation .feature-item { border-left-color: #ffcc80; background: #fdf4e7; }
+    .cat-change .feature-item { border-left-color: #ce93d8; background: #f3e5f5; }
+    .feature-item h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: #111; }
+    .feature-item p, .feature-item ul { font-size: 0.86rem; color: #444; }
+    .feature-item ul { padding-left: 18px; margin-top: 4px; }
+    .feature-item li { margin-bottom: 3px; }
+    .note-box {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: rgba(0,0,0,0.04);
+      border-radius: 4px;
+      color: #555;
+    }
+    #no-changes { display: none; text-align: center; padding: 60px 32px; color: #888; }
+    .stats-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .stat-chip {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .chip-new { background: var(--new-bg); color: #2e7d32; border: 1px solid var(--new-border); }
+    .chip-enhancement { background: #e8f4fd; color: #1565c0; border: 1px solid #90caf9; }
+    .chip-breaking { background: var(--critical-bg); color: #b45309; border: 1px solid var(--critical-border); }
+    .chip-removal { background: var(--removal-bg); color: #c62828; border: 1px solid var(--removal-border); }
+    .chip-deprecation { background: #fdf4e7; color: #795548; border: 1px solid #ffcc80; }
+    .chip-change { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+    .chip-lts-count { background: var(--lts-bg); color: var(--lts-border); border: 1px solid var(--lts-border); }
+    .chip-stable-count { background: var(--stable-bg); color: #2e7d32; border: 1px solid var(--stable-border); }
+    .timeline-divider {
+      text-align: center;
+      margin: 16px 0;
+      color: #999;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+    }
+    .timeline-divider::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      border-top: 1px dashed #ccc;
+      z-index: 0;
+    }
+    .timeline-divider span {
+      background: var(--sas-light-bg);
+      padding: 0 12px;
+      position: relative;
+      z-index: 1;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      color: #999;
+      border-top: 1px solid var(--sas-border);
+      margin-top: 40px;
+    }
+    footer a { color: var(--sas-blue); }
+    @media (max-width: 700px) {
+      header, .controls, main { padding: 16px; }
+      .control-group select { min-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SAS® Information Catalog</div>
+  <div class="subtitle">Combined LTS + Stable Release Changes Explorer &nbsp;·&nbsp; Last updated May 12, 2026</div>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label>View Mode</label>
+    <div class="mode-toggle">
+      <button class="mode-btn active-both" id="mode-both" onclick="setMode('both')">📋 Both (LTS &amp; Stable)</button>
+      <button class="mode-btn" id="mode-lts" onclick="setMode('lts')">🔒 LTS Only</button>
+      <button class="mode-btn" id="mode-stable" onclick="setMode('stable')">🔄 Stable Only</button>
+    </div>
+  </div>
+  <div class="control-group">
+    <label>I am currently on</label>
+    <select id="from-version">
+      <option value="" disabled selected>Select your starting version…</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label>I want to see up to</label>
+    <select id="to-version">
+      <option value="" disabled selected>Select your target version…</option>
+    </select>
+  </div>
+  <button class="btn-show" id="show-btn" onclick="showChanges()" disabled>Show Changes</button>
+</div>
+
+<div id="summary-bar"></div>
+
+<main>
+  <div id="placeholder">
+    <div class="icon">🔍</div>
+    <p>Select a mode and version range above to explore changes.<br/>Mix and match LTS and stable releases to see exactly what changed.</p>
+  </div>
+  <div id="no-changes">
+    <div style="font-size:2rem;margin-bottom:12px;">✅</div>
+    <p>No releases found between the selected versions in the current mode.<br/>Try selecting a later target or switching modes.</p>
+  </div>
+  <div class="stats-bar" id="stats-bar"></div>
+  <div id="results"></div>
+</main>
+
+<footer>
+  Data sourced from the <a href="https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1mcqwqeoow529n1m8pi1br1fdcq.htm" target="_blank">SAS Help Center – LTS Releases</a>
+  and <a href="https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1bucg9xpdm5qpn15jphrcpaazvc.htm" target="_blank">Stable Releases</a>.
+</footer>
+
+<script>
+function sortKey(r) {
+  const parts = r.id.replace(/[a-zA-Z]/g,'').split('.');
+  const year  = parseInt(parts[0]) || 0;
+  const major = parseInt(parts[1]) || 0;
+  const minor = parseInt(parts[2]) || 0;
+  const typeBonus = r.type === 'lts' ? 0.5 : 0;
+  return year * 1000 + major + minor * 0.01 + typeBonus;
+}
+
+// ─── LTS RELEASES ─────────────
+const ltsReleases = [
+  {
+    id: "2021.1", type: "lts",
+    label: "LTS 2021.1",
+    labelFull: "LTS 2021.1 (May 2021)",
+    month: "May 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0ghey25ifrfmhn1uqqe1vm1no39.htm",
+    note: "Based on stable release 2020.1.4; includes features from stable releases 2020.1.3 through 2020.1.4.",
+    items: [
+      { cat: "enhancement", title: "Locale for Discovery Agents", body: "If you have licensed SAS Information Governance, discovery agents can analyze the names and content of columns in assets. You can now select the discovery locale whose country and language is appropriate for the assets that are crawled by the agent." },
+      { cat: "enhancement", title: "Privacy, Time, and Spatial Area for Assets", body: "The details view of an information asset now includes information privacy, time period covered, and spatial area covered. These attributes are described in the &quot;Drill Down into a Search Result&quot; topic." }
+    ]
+  },
+  {
+    id: "2021.2", type: "lts",
+    label: "LTS 2021.2",
+    labelFull: "LTS 2021.2 (November 2021)",
+    month: "November 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0yy7tbafui5k3n1f2iuxqukg4fz.htm",
+    note: "Includes features from stable releases 2020.1.5 through 2021.1.6.",
+    items: [
+      { cat: "new", title: "Access Asset Details from the Browser URL", body: "You can use the Uniform Resource Locator (URL) in the Details window and other selected SAS Information Catalog windows and tabs for a selected information asset. This URL then serves as a deep link that can access that window directly." },
+      { cat: "enhancement", title: "Assets in SAS Information Catalog", body: "SAS Information Catalog search results and lineage now include only those assets that the current user is authorized to open. In previous versions of SAS Information Catalog and SAS Lineage Viewer, authorization rules for assets do not prevent users from seeing some metadata about those assets. However, users can see detailed metadata for only those assets that they are authorized to open." },
+      { cat: "enhancement", title: "Custom Users or Groups Can Update Review Status and Item Descriptions", body: "By default, only members of the SAS Administrator group can update the review status or the description for an item in the catalog. You can now create a set of rules that will enable other users or groups to perform these tasks. There is also an improved set of rules that will enable custom users or groups to maintain discovery agents." },
+      { cat: "breaking", title: "Dataset Search Index Restructure", body: "The structure of the datasets search index for SAS Information Catalog changed in 2021.1.1. If you upgrade from any prior version of SAS Information Catalog to version 2021.1.1, an administrator must run the Rebuild catalog index “datasets” job. The history of data set statistics will be lost after an upgrade to the 2021.1.1 release because the underlying model has changed." },
+      { cat: "enhancement", title: "Easier Monitoring and Scheduling of Jobs for Discovery Agents", body: "The properties window for a discovery agent now indicates whether the job is running, has succeeded, or has failed. You can click the agent’s History tab for more details about the last run. You can click Schedule in the properties window to open the Jobs and Flows page in SAS Environment Manager." },
+      { cat: "enhancement", title: "Enable a Custom Group That Can Maintain Discovery Agents", body: "As of 2021.1.1, you can create a custom group and create a set of custom rules that will enable that group to maintain discovery agents. This feature was enhanced for 2021.1.2." },
+      { cat: "new", title: "Keywords Are Generated for Long Text Columns", body: "When a discovery agent scans long text columns, it identifies important words within them. It then designates these words as keywords. The keywords are included in the search index for the tables that contain them." },
+      { cat: "enhancement", title: "Many Assets Created by SAS Applications Are Indexed Automatically", body: "Many assets that are created by SAS Viya applications, such as tables, libraries, data plans, reports, and models, are now added automatically to SAS Information Catalog without having to create discovery agents." },
+      { cat: "enhancement", title: "Many In-Memory Tables Are Indexed Automatically", body: "Many tables and files that have been loaded to memory from a CAS server are now added automatically to SAS Information Catalog." },
+      { cat: "enhancement", title: "Migrate Relationships from SAS Viya 4 Versions Prior to 2021.1.3", body: "If you are upgrading from a SAS Viya 4 version prior to 2020.1.3 and you want to migrate relationship metadata into the new version, an administrator can use SAS Environment Manager to run a migration job after deployment. This is a convenient method to assist in migrating content from early versions of SAS Viya, prior to the introduction of SAS Information Catalog. There is no need to perform this action if you are upgrading from any version of SAS Viya after 2020.1.3. Versions of SAS Viya after 2020.1.3 automatically handle all relationship metadata for you." },
+      { cat: "enhancement", title: "Running SAS Information Catalog as a Progressive Web Application", body: "SAS Information Catalog can now run as a Progressive Web Application (PWA). The Install SAS menu item is not available from within SAS Information Catalog. However, you can install the PWA from other applications and access SAS Information Catalog from within the PWA." },
+      { cat: "enhancement", title: "SAS Studio Flows Are Indexed Automatically", body: "SAS Studio flows are now added automatically to the catalog." }
+    ]
+  },
+  {
+    id: "2022.1", type: "lts",
+    label: "LTS 2022.1",
+    labelFull: "LTS 2022.1 (May 2022)",
+    month: "May 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1c78pzdn514otn1ifpbupg88qat.htm",
+    note: "Includes features from stable releases 2021.2.1 through 2021.2.6.",
+    items: [
+      { cat: "enhancement", title: "Additional Search Facets", body: "Search facets for Category and RegisteredType have been added to faceted search in SAS Information Catalog." },
+      { cat: "enhancement", title: "Asset Links in the History Tab of the Data Agent Window", body: "Links have been added in the History tab of a data agent that has successfully run. You can click the appropriate link to view all new assets or all updated assets." },
+      { cat: "enhancement", title: "Column Labels in the Column Graphics Window", body: "If a label has been attached to a column in an asset, that label is now displayed in the Column Graphs window for the column." },
+      { cat: "enhancement", title: "Date Analyzed Field", body: "A Date Analyzed field has been added to the Collections table in the Catalog Home window and the Search Results window." },
+      { cat: "new", title: "Discovery Agent Rules", body: "You can add rules to include or exclude assets from the libraries that you crawl with a discovery agent. In previous releases, discovery agents have retrieved all of the assets contained in the libraries that they have crawled. The ability to add rules enables you to customize the set of assets that the discovery agent retrieves into the catalog." },
+      { cat: "new", title: "Enhanced Catalog Home Page", body: "Enhancements include a new asset metrics summary that displays the number of cataloged asset metrics and a new index in the Collection pane to filter on Favorite and Recent collections." },
+      { cat: "change", title: "Enhanced Overview Tab", body: "The Overview tab, which is accessed by drilling down for details about an information asset, has been redesigned to give more importance to columns, column data types, and other metrics such as semantic type and information privacy." },
+      { cat: "enhancement", title: "Graphics for Assets that Contain Long Text Fields", body: "If an asset contains long text columns, the Keywords, Languages Detected, and Sentiment Analysis graphs are now displayed in the Column Graphs window for those columns." },
+      { cat: "breaking", title: "JanusGraph Is No Longer Available for Catalog Storage", body: "JanusGraph is no longer available as an option for catalog storage. If your site is using JanusGraph for catalog storage, and you upgrade to SAS Information Catalog or SAS Information Governance 2021.1.6 or later, you must run the Load metadata into the Information Catalog job after deployment and recreate all of your discovery agents." },
+      { cat: "new", title: "Language Detection", body: "Information about the languages detected in a CAS table asset are displayed when the asset is analyzed. This feature requires a SAS Information Governance license." },
+      { cat: "new", title: "MUST Search Support", body: "You can now add a + operator as a prefix to the name of any search facet to specify that the facet is required in the query results." },
+      { cat: "new", title: "New Faceted Search", body: "The new search facet searches on the asset type. A new Asset Type column displays the type of asset in the Search Results and on the Catalog Home page." },
+      { cat: "enhancement", title: "Revised Search Results Property Panel", body: "The Search Results properties panel has a new Columns tab that displays the columns in a data set along with important metric highlights." },
+      { cat: "new", title: "SAS Egeria Connector Support", body: "The SAS Egeria connector for SAS Viya can automatically add SAS Information Catalog metadata to an Egeria metadata repository. However, this support requires a SAS Information Governance license." },
+      { cat: "enhancement", title: "SAS Egeria Connector Upgrades for SAS Viya", body: "The SAS Egeria Connector for SAS Viya now includes mappings to other SAS reports and applications. The SAS Egeria Connector for SAS Viya includes mappings to the following: SAS Visual Analytics reports, Data Plans, SAS Visual Data Mining and Machine Learning models, and Decisions." }
+    ]
+  },
+  {
+    id: "2022.09", type: "lts",
+    label: "LTS 2022.09",
+    labelFull: "LTS 2022.09 (November 2022)",
+    month: "November 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p13vm4pz6z1ckdn15l4hk9t4f0tb.htm",
+    note: "Includes features from stable releases 2022.1.1 through 2022.1.4.",
+    items: [
+      { cat: "new", title: "Access History Retention", body: "You can configure SAS Information Catalog discovery agent to retain the analysis history for a discovery agent that you select in the Discovery Agents window. Retaining analyses can help you follow the changes in your data over a specified number of analysis runs." },
+      { cat: "enhancement", title: "Ad Hoc Analysis", body: "You can now use the analyze data feature to run an analysis on the metadata of database assets that were not analyzed when they were added to the information catalog. This feature enables you to access more detailed metadata for databases that were added to the catalog automatically and not added in the discovery agent process." },
+      { cat: "enhancement", title: "Asset Contacts", body: "SAS Information Catalog now supports asset contacts." },
+      { cat: "enhancement", title: "Analyzed Assets from SAS Applications", body: "You can now see analyses that are created in another SAS application. These analyses are created when you click the View the latest profile and analysis in SAS Information Catalog link in the application." },
+      { cat: "new", title: "Correlation and Outlier Indicators", body: "You can select a row in a data base asset and see indicators for any correlations or outliers that affect the data in the row." },
+      { cat: "enhancement", title: "Egeria Updates", body: "Top-level analytical objects in SAS Information Catalog are now supported in Egeria repositories. Relationships are established between Viya objects, and these relationships can be viewed in Egeria lineage." },
+      { cat: "enhancement", title: "Filter Column Analysis Columns", body: "Now you can filter the columns list in the Column Analysis tab. When you have many columns in the selected asset, you can quickly find the one that you need to explore." },
+      { cat: "change", title: "Interactive History Diagram", body: "You can click a segment of the diagram in the discovery agent History tab to display a link to the data that it represents. Click the link to see the data in the Search Results window. For example, click the Updated segment to see the updated assets from the discovery agent in the Search Results window." },
+      { cat: "new", title: "Locale Search Facet Help", body: "A specialized Help topic is now available when you select the Locale search facet. This topic lists the available values" },
+      { cat: "change", title: "Metadata Updates with CAS Events", body: "Metadata in SAS Information Catalog is automatically updated with CAS Data Events." },
+      { cat: "enhancement", title: "Specify Language and Country for Discovery Agent Locales", body: "Discovery Agents now support separate Language and Country values for discovery locales." },
+      { cat: "new", title: "Subject Matter Experts Group", body: "A new Subject Matter Experts group is automatically created when Information Catalog is run under the Information Governance license. Members of the Subject Matter Experts group also are granted the sas.catalog.sme capability, which enables them to change review status and description for an asset." },
+      { cat: "new", title: "Summary Descriptions", body: "Summary descriptions are automatically generated for any database assets that can be analyzed. These descriptions are displayed in the Overview tab for a selected asset and in the Details pane for an asset that you select in the Search Results window." },
+      { cat: "enhancement", title: "Updating Review Status and Business Description", body: "More users can now update the Review Status and Business Description of an asset." }
+    ]
+  },
+  {
+    id: "2023.03", type: "lts",
+    label: "LTS 2023.03",
+    labelFull: "LTS 2023.03 (May 2023)",
+    month: "May 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p180kj9rxnht9jn1byz5rmjta0pg.htm",
+    note: "Includes features from stable releases 2022.09 through 2023.02.",
+    items: [
+      { cat: "new", title: "Copy an Asset URL", body: "You can copy the URL of an asset, paste it into documents and email, and then distribute it to other users." },
+      { cat: "new", title: "Asset Tags", body: "You can add tags to one or more assets included in your SAS Information Catalog instance. These tags can help you collaborate with other users in your organization and improve your data discovery process." },
+      { cat: "new", title: "Error Information for Failed Asset Analysis", body: "When a discovery agent run or an ad hoc analysis run fails, a link to information about the error is displayed." },
+      { cat: "enhancement", title: "Topic Summaries", body: "The database asset summary now includes information about the topic of the data contained in the database. This information identifies a topic, a parent topic, and the most important keywords associated with the data." },
+      { cat: "enhancement", title: "Asset Status Information Enhanced", body: "The status information for assets in SAS Information Catalog has been enhanced. Now you can click either the status icon or the status label for a selected asset to see a pop-up window that displays the time of the status change, the user who made the change, and any comment entered with the change. This information is available in the Search Results window and the Details window." },
+      { cat: "new", title: "Review a List of Sampled Metrics", body: "Some of the metrics included in the asset analysis performed in SAS Information Catalog can take a long time to run when the asset processed includes tables that have a large number of rows. To improve the run times for these assets, these metrics are run against a sample set of rows taken from the tables instead of against the full set of rows. These metrics are listed in a table." }
+    ]
+  },
+  {
+    id: "2023.10", type: "lts",
+    label: "LTS 2023.10",
+    labelFull: "LTS 2023.10 (November 2023)",
+    month: "November 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n03cxb79lxd13dn12zlm951ceph7.htm",
+    note: "Includes features from stable releases 2023.03 through 2023.09.",
+    items: [
+      { cat: "enhancement", title: "Add and Maintain Group Contacts", body: "Now you can add groups as contacts. Use the drop-down menu to limit your contacts search to users, groups, or users and groups." },
+      { cat: "new", title: "Enable or Disable the SAS Information Catalog Tour", body: "You can now enable or disable the tour for your implementation of SAS Information Catalog with a configuration setting in SAS Environment Manager. When you disable the setting, the tour is not automatically run the first time that a new user logs in to SAS Information Catalog." },
+      { cat: "enhancement", title: "Deep Link to Ad Hoc Analysis History", body: "Now you can create a deep link to the record that is created when an ad hoc analysis is run for a SAS Information Catalog database asset." },
+      { cat: "new", title: "Read Access Required to Access SAS Information Catalog Assets", body: "Access to assets within SAS Information Catalog requires that you have Read access to the type definition and all of its ancestors. This requirement enables administrators to create and manage a small set of rules." },
+      { cat: "new", title: "Changing the Compute Context", body: "Sometimes resources such as tables and libraries are defined and scoped to a specific compute context. The compute context is used to configure and crawl catalog data for your instance of SAS Information Catalog. If the default compute context does not give you access to the resources that you need in your catalog, you can select a different compute context." },
+      { cat: "new", title: "More Meaningful Sentiment Analysis", body: "In previous releases, a Neutral value reported in sentiment analysis could mean that a string contains either a value of no sentiment or a value of mixed positive and negative sentiments. Beginning with this release, a Neutral value means that a string has a balanced mix of positive and negative sentiment values. Strings that have no sentiment value are no longer included in sentiment analysis." },
+      { cat: "new", title: "Metadata Clean Up", body: "Administrators can run jobs in SAS Environment Manager to clean up unnecessary or broken metadata such as blank or duplicate rows." },
+      { cat: "new", title: "My Data Folder", body: "The My Data folder is now available in the Collections section of the SAS Information Catalog Home window. When you click it, a list of tables matching the query: +library.name:casuser* is displayed. This query captures table assets such as those located in casuser and casuserhdfs for the specified user." },
+      { cat: "enhancement", title: "Resources for Downloading Metadata and Uploading It to CAS", body: "You can use the SAS Information Catalog REST API to either download metadata for data sets or upload metadata to a library in a CAS server. This ability gives you several options to choose the type of metadata that you need and the manner of extraction. These processes enable you to handle metadata as in-memory tables in a library. The metadata can be of various types, such as data dictionaries, detailed metrics, or a combination of data dictionary and additional profile metrics." },
+      { cat: "new", title: "SAS Information Catalog REST API", body: "The SAS Information Catalog REST API is now available. It serves as the programming interface to the Catalog Service." },
+      { cat: "enhancement", title: "Semantic Type Remediation", body: "SAS Information Catalog now supports semantic type remediation, which enables you to specify or change the semantic type assigned to a column in a table that has been analyzed." }
+    ]
+  },
+  {
+    id: "2024.03", type: "lts",
+    label: "LTS 2024.03",
+    labelFull: "LTS 2024.03 (May 2024)",
+    month: "May 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1e9hsc2bg5mb0n1wu675zqi88gn.htm",
+    note: "Includes features from stable releases 2023.10 through 2024.02.",
+    items: [
+      { cat: "enhancement", title: "Further Updates to the Glossary Feature", body: "You can now remove the parent term from a selected glossary term and delete a term type. Removing the parent term turns the term into a root glossary term. You can delete only term types with no assigned terms, and you cannot delete the default term type." },
+      { cat: "new", title: "Glossary for SAS Information Catalog", body: "Glossary is a component that enables you to manage business terms and associate them with SAS Information Catalog assets. It supports a collaborative approach to managing this information. The glossary feature requires a SAS Information Governance license." },
+      { cat: "new", title: "Clear Search Feature", body: "You can click the Clear Search icon in the Search field to clear your query." },
+      { cat: "new", title: "SAS OpenMetadata Connector for SAS Information Catalog", body: "Starting with the 2024.01 release, you can use the SAS OpenMetadata connector to automatically add SAS Information Catalog metadata to an OpenMetadata metadata repository." },
+      { cat: "new", title: "Update to Rebuilding Indexes Feature", body: "Starting with the 2024.01 release, you can adjust the threshold for rebuilding indexes with the indexOutOFSyncLimit configuration option in the Catalog service in SAS Environment Manager. By default, this option is set to 5 percent. Try resetting the option to 10 percent when you experience excessive rebuilds" },
+      { cat: "enhancement", title: "Suggested Custom Options for Analysis", body: "You can enter custom options to customize your analysis before you run it. A table has been added that contains 18 commonly used custom options that you can use." },
+      { cat: "new", title: "Analysis Options for SAS Information Catalog Assets", body: "You can set options before you perform an ad hoc analysis on an asset within SAS Information Catalog." },
+      { cat: "enhancement", title: "Updated Search Topic", body: "The Help topic that covers search in the SAS Information Catalog User&#039;s Guide has been updated. The new topic focuses on the most common types of queries and includes examples of each. It also provides tips for searching more efficiently." }
+    ]
+  },
+  {
+    id: "2025.03", type: "lts",
+    label: "LTS 2025.03",
+    labelFull: "LTS 2025.03 (May 2025)",
+    month: "May 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1c1a0ukndon56n0zhbbobtfy8xx.htm",
+    note: "Includes features from stable releases 2024.03 through 2025.02.",
+    items: [
+      { cat: "new", title: "New Custom Analysis Option", body: "Two new custom options were added to the list of analysis options: Use the sample data set for computing descriptive statistics and Sample size of the sample data set for computing descriptive statistics." },
+      { cat: "new", title: "Add Tags to Columns in Table Assets", body: "You can add tags to the columns in table assets. A column.tags search facet is also available. You can use it to search for the columns that are associated with a specified tag." },
+      { cat: "new", title: "Add Hyperlinks to Column Notes", body: "You can add hyperlinks to the column notes for columns in the Column Analysis tab." },
+      { cat: "enhancement", title: "Changes from Previous Releases", body: "The root URL for the SAS Viya platform now routes users to https://prod.example.com/SASLanding/. Previously, the root URL was routed to https://prod.example.com/SASDrive/ by default." },
+      { cat: "new", title: "Support for Column Annotations", body: "You can add notes to the columns displayed in the Descriptive Measures, Metadata Measures, and Data Quality Measures views in the Column Analysis tab in the Details window." },
+      { cat: "new", title: "Import Non-Text Attributes into Glossary", body: "You can include Boolean, date, time, and date and time attributes for the glossary terms in the CVS files that you import into SAS Information Catalog." },
+      { cat: "new", title: "Save Column Settings in SAS Information Catalog Tables", body: "The changes that you make to column selection and column order with the Manage columns button are persisted beyond the current session. The Manage columns button is available in the Search Results page and the tables in the Collections section of the Catalog Home window." },
+      { cat: "new", title: "More Detailed Library or Folder Information about Assets", body: "More detailed information is available about certain asset types." },
+      { cat: "new", title: "New Search Facets for SAS Studio Asset Types", body: "New search facets have been added to SAS Information Catalog search for StepCount, StepName, and StepType." },
+      { cat: "new", title: "Reload Relationships after Deploying an Update", body: "Administrators can run a job to update information about one or more asset types in SAS Information Catalog." },
+      { cat: "new", title: "Glossary REST API", body: "The Glossary API is now available. It serves as the programming interface to the glossary feature in SAS Information Catalog." },
+      { cat: "new", title: "Reduced Default Sample Size for Text-Based Analyses", body: "The default number of rows used in text analyses in SAS Information Catalog has been reduced to 500. This setting improves performance without degrading the accuracy of the results of the analyses." },
+      { cat: "new", title: "Indexes Checked Before They Are Rebuilt", body: "SAS Information Catalog indexes are checked when the rebuilding job is run to determine whether the rebuild is needed. If a rebuild is not needed, the rebuilding job is stopped." },
+      { cat: "new", title: "Classifications Window Now Available", body: "You can access the Classfications. Once there, you can review and manage the semantic types that are used for much of the analytical work performed in SAS Information Catalog. You can also open a selected semantic type and administrators can update its information privacy setting." },
+      { cat: "enhancement", title: "Updates to the Glossary Feature", body: "Term types now support four new attribute types: Boolean, date, date and time, and time. You also can import .sasxfer files into the glossary. These files enable you to migrate the metadata associated with terms and term types in SAS Business Data Network to the glossary contained in SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2025.09", type: "lts",
+    label: "LTS 2025.09",
+    labelFull: "LTS 2025.09 (November 2025)",
+    month: "November 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0it42oopq2q9nn1e361go8vdhng.htm",
+    note: "Includes features from stable releases 2025.03 through 2025.08.",
+    items: [
+      { cat: "new", title: "New Preview Data Tab", body: "For table assets, the new Preview Data tab replaces the Sample Data tab. The new Preview Data tab provides improved performance for large tables, can display up to 5,000 rows of sample data, and enables you to select and copy values from the preview table." },
+      { cat: "new", title: "Discovery Agent Performance Update", body: "Only in-memory tables are profiled when newly created discovery agents are run. This setting improves the performance of profiling. Existing discovery agents continue to profile tables that are both loaded and unloaded into memory. Note that you can change the configuration of existing discovery agents to specify that they profile only tables that are loaded into memory." },
+      { cat: "new", title: "New Search Facets for Data Flows", body: "The new StepInputColumn and StepOutputColumn search facets enable you to search for SAS Studio data flows by the input and output columns in the flow steps." },
+      { cat: "enhancement", title: "Refreshed SAS Viya Themes", body: "The SAS Viya themes have been refreshed and include the following enhancements: improved focus indicator visibility for keyboard users an updated Dark theme, which provides a better low-light experience, reduces eye strain, and supports extended use an updated graph palette, which provides a new default color scheme for graphs an updated High Contrast theme, which makes reading and understanding complex graphs easier for users with visual impairments redesigned elements, such as buttons, input fields, and tiles, which provide a more consistent experience a new typeface with improved legibility, a refreshed color palette, and an updated illustration style" },
+      { cat: "breaking", title: "Changes from Previous Releases", body: "The My Data tab is no longer available. Data plans are no longer available. The StepColumn search facet has been renamed to StepInputColumn. When you analyze data in a SAS compute library, the Sample percent, Maximum data size, and Maximum frequency count options are no longer available to select. In previous releases, those options were ignored for compute data. Topics are no longer created when you analyze assets, and the Topic, TopicKeywords, and TopicParent search facets are no longer available." }
+    ]
+  }
+];
+
+// ─── STABLE RELEASES ───────────
+const stableReleases = [
+  {
+    id: "2020.1.3", type: "stable",
+    label: "Stable 2020.1.3",
+    labelFull: "Stable 2020.1.3 (February 2021)",
+    month: "February 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1plbrsgcgi89on1scgme6wduq1v.htm",
+    items: [
+      { cat: "new", title: "First Release of SAS Information Catalog", body: "SAS Information Catalog enables you to capture and enrich metadata for files, tables, and other information assets. This metadata is stored in a catalog. You can search the catalog to find assets that you need to meet your business goals. You can explore details about assets, take actions on assets, and build collections of searches. Advanced features are available if you license SAS Information Governance." }
+    ]
+  },
+  {
+    id: "2020.1.4", type: "stable",
+    label: "Stable 2020.1.4",
+    labelFull: "Stable 2020.1.4 (March 2021)",
+    month: "March 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p18v458hpf84w1n1e3o8g1r23vnk.htm",
+    items: [
+      { cat: "enhancement", title: "Privacy, Time, and Spatial Area for Assets", body: "The details view of an information asset now includes information privacy, time period covered, and spatial area covered. These attributes are described in the &quot;Drill Down into a Search Result&quot; topic." },
+      { cat: "enhancement", title: "Locale for Discovery Agents", body: "If you have licensed SAS Information Governance, discovery agents can analyze the names and content of columns in assets. You can now select the discovery locale whose country and language is appropriate for the assets that are crawled by the agent." }
+    ]
+  },
+  {
+    id: "2020.1.5", type: "stable",
+    label: "Stable 2020.1.5",
+    labelFull: "Stable 2020.1.5 (April 2021)",
+    month: "April 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p03173af3kd59qn1gx8qrnvytqws.htm",
+    items: [
+      { cat: "new", title: "Access Asset Details from the Browser URL", body: "You can use the Uniform Resource Locator (URL) in the Details window for a selected information asset as a deep link that can access that window directly." }
+    ]
+  },
+  {
+    id: "2021.1.1", type: "stable",
+    label: "Stable 2021.1.1",
+    labelFull: "Stable 2021.1.1 (May 2021)",
+    month: "May 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0r0qmt7m5prwrn1wzvr3283wqfh.htm",
+    items: [
+      { cat: "breaking", title: "Critical Changes", body: "The structure of the datasets search index for SAS Information Catalog changed in 2021.1.1. If you upgrade from any prior version of SAS Information Catalog to version 2021.1.1, an administrator must run the Rebuild catalog index “datasets” job. The history of data set statistics will be lost after an upgrade to the 2021.1.1 release because the underlying model has changed." },
+      { cat: "enhancement", title: "Enable a Custom Group That Can Maintain Discovery Agents", body: "As of 2021.1.1, you can create a custom group and create a set of custom rules that will enable that group to maintain discovery agents. This feature was enhanced for 2021.1.2." }
+    ]
+  },
+  {
+    id: "2021.1.2", type: "stable",
+    label: "Stable 2021.1.2",
+    labelFull: "Stable 2021.1.2 (June 2021)",
+    month: "June 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n140m9s5iwkr9nn1cfd9qfp1gou8.htm",
+    items: [
+      { cat: "enhancement", title: "Using SAS Information Catalog as a Progressive Web App", body: "SAS Information Catalog can now run as a Progressive Web App (PWA). The Install SAS menu item is not available from within SAS Information Catalog. However, you can install the PWA from other applications and access SAS Information Catalog from within the PWA." },
+      { cat: "new", title: "Keywords Are Generated for Long Text Columns", body: "When a discovery agent scans long text columns, it identifies important words within them. It then designates these words as keywords. The keywords are included in the search index for the tables that contain them." },
+      { cat: "enhancement", title: "Custom Users or Groups Can Update Review Status and Item Descriptions", body: "By default, only members of the SAS Administrator group can update the review status or the description for an item in the catalog. You can now create a set of rules that will enable other users or groups to perform these tasks. There is also an improved set of rules that will enable custom users or groups to maintain discovery agents." }
+    ]
+  },
+  {
+    id: "2021.1.3", type: "stable",
+    label: "Stable 2021.1.3",
+    labelFull: "Stable 2021.1.3 (July 2021)",
+    month: "July 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1ti9x0w0pnu8vn1qbc1vmdt8mo5.htm",
+    items: [
+      { cat: "new", title: "Access Asset Details from the Browser URL", body: "You can use the Uniform Resource Locator (URL) in selected SAS Information Catalog windows and tabs for a selected information asset. This URL then serves as a deep link that can access that window directly." }
+    ]
+  },
+  {
+    id: "2021.1.4", type: "stable",
+    label: "Stable 2021.1.4",
+    labelFull: "Stable 2021.1.4 (August 2021)",
+    month: "August 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0bl98zyqjw1rfn1mnyctklc105j.htm",
+    items: [
+      { cat: "enhancement", title: "Many Assets Created by SAS Applications Are Indexed Automatically", body: "Many assets that are created by SAS Viya applications, such as tables, libraries, data plans, reports, and models, are now added automatically to SAS Information Catalog without having to create discovery agents." },
+      { cat: "enhancement", title: "Many In-Memory Tables Are Indexed Automatically", body: "Many tables and files that have been loaded to memory from a CAS server are now added automatically to SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2021.1.5", type: "stable",
+    label: "Stable 2021.1.5",
+    labelFull: "Stable 2021.1.5 (September 2021)",
+    month: "September 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p02p4y45yfys9pn1ij6unymbwizi.htm",
+    items: [
+      { cat: "enhancement", title: "Easier Monitoring and Scheduling of Jobs for Discovery Agents", body: "The properties window for a discovery agent now indicates whether the job is running, has succeeded, or has failed. You can click the agent’s History tab for more details about the last run. You can click Schedule in the properties window to open the Jobs and Flows page in SAS Environment Manager." },
+      { cat: "enhancement", title: "SAS Studio Flows Are Indexed Automatically", body: "SAS Studio flows are now added automatically to the catalog." },
+      { cat: "enhancement", title: "Assets in SAS Information Catalog", body: "SAS Information Catalog search results and lineage now include only those assets that the current user is authorized to open. In previous versions of SAS Information Catalog and SAS Lineage Viewer, authorization rules for assets do not prevent users from seeing some metadata about those assets. However, users can see detailed metadata for only those assets that they are authorized to open." },
+      { cat: "enhancement", title: "Migrate Relationships from SAS Viya 4 Versions Prior to 2021.1.3", body: "If you are upgrading from a SAS Viya 4 version prior to 2020.1.3 and you want to migrate relationship metadata into the new version, an administrator can use SAS Environment Manager to run a migration job after deployment. This is a convenient method to assist in migrating content from early versions of SAS Viya, prior to the introduction of SAS Information Catalog. There is no need to perform this action if you are upgrading from any version of SAS Viya after 2020.1.3. Versions of SAS Viya after 2020.1.3 automatically handle all relationship metadata for you." }
+    ]
+  },
+  {
+    id: "2021.1.6", type: "stable",
+    label: "Stable 2021.1.6",
+    labelFull: "Stable 2021.1.6 (October 2021)",
+    month: "October 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p05r4e7grcxahwn1rmrdy43woyk8.htm",
+    items: [
+      { cat: "change", title: "Updated Search Capabilities", body: "The search tools in SAS Information Catalog have been updated to support free text search, facet search, and search suggestions." },
+      { cat: "new", title: "SAS Egeria Connector for SAS Viya", body: "The SAS Egeria connector for SAS Viya can automatically add SAS Information Catalog metadata to an Egeria repository. Metadata about libraries, tables, columns, and their relationships can be added to an Egeria repository. Egeria users can search for and read the metadata for catalog assets in the Egeria repository. They cannot write metadata back to the SAS Information Catalog repository." },
+      { cat: "breaking", title: "JanusGraph Is No Longer Available for Catalog Storage", body: "JanusGraph is no longer available as an option for catalog storage. If your site is using JanusGraph for catalog storage, and you upgrade to SAS Information Catalog or SAS Information Governance 2021.1.6 or later, you must run the Load metadata into the Information Catalog job after deployment and recreate all of your discovery agents." }
+    ]
+  },
+  {
+    id: "2021.2.1", type: "stable",
+    label: "Stable 2021.2.1",
+    labelFull: "Stable 2021.2.1 (November 2021)",
+    month: "November 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1b5m6nzwrtyr0n1tm3njnjqv2hm.htm",
+    items: [
+      { cat: "new", title: "Egeria Support", body: "The SAS Egeria connector for SAS Viya can automatically add SAS Information Catalog metadata to an Egeria metadata repository. However, this support requires a SAS Information Governance license." },
+      { cat: "enhancement", title: "Additional Search Facets", body: "Search facets for Category and RegisteredType have been added to faceted search in SAS Information Catalog." },
+      { cat: "new", title: "Discovery Agent Rules", body: "You can add rules to include or exclude assets from the libraries that you crawl with a discovery agent. In previous releases, discovery agents have retrieved all of the assets contained in the libraries that they have crawled. The ability to add rules enables you to customize the set of assets that the discovery agent retrieves into the catalog." }
+    ]
+  },
+  {
+    id: "2021.2.2", type: "stable",
+    label: "Stable 2021.2.2",
+    labelFull: "Stable 2021.2.2 (December 2021)",
+    month: "December 2021",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0n0gafj9x3zv3n1mdti9qdg8h12.htm",
+    items: [
+      { cat: "new", title: "MUST Search Support", body: "You can now add a + operator as a prefix to the name of any search facet to specify that the facet is required in the query results." },
+      { cat: "new", title: "Language Detection", body: "Information about the languages detected in a CAS table asset are displayed when the asset is analyzed. This feature requires a SAS Information Governance license." }
+    ]
+  },
+  {
+    id: "2021.2.3", type: "stable",
+    label: "Stable 2021.2.3",
+    labelFull: "Stable 2021.2.3 (January 2022)",
+    month: "January 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0stok3es9ojp3n1j4pg8450d4sm.htm",
+    items: [
+      { cat: "enhancement", title: "Upgrades to the SAS Egeria Connector for SAS Viya", body: "The SAS Egeria Connector for SAS Viya now includes mappings to other SAS reports and applications. The SAS Egeria Connector for SAS Viya includes mappings to the following: SAS Visual Analytics reports, Data Plans, SAS Visual Data Mining and Machine Learning models, and Decisions." }
+    ]
+  },
+  {
+    id: "2021.2.4", type: "stable",
+    label: "Stable 2021.2.4",
+    labelFull: "Stable 2021.2.4 (February 2022)",
+    month: "February 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0ez07i0e4yutan1nev2dk2bvldh.htm",
+    items: [
+      { cat: "enhancement", title: "Asset Links in the History Tab of the Data Agent Window", body: "Links have been added in the History tab of a data agent that has successfully run. You can click the appropriate link to view all new assets or all updated assets." },
+      { cat: "enhancement", title: "Column Labels in the Column Graphics Window", body: "If a label has been attached to a column in an asset, that label is now displayed in the Column Graphs window for the column." },
+      { cat: "enhancement", title: "Date Analyzed Field", body: "A Date Analyzed field has been added to the Collections table in the Catalog Home window and the Search Results window." },
+      { cat: "enhancement", title: "Graphics for Assets that Contain Long Text Fields", body: "If an asset contains long text columns, the Keywords, Languages Detected, and Sentiment Analysis graphs are now displayed in the Column Graphs window for those columns." }
+    ]
+  },
+  {
+    id: "2021.2.5", type: "stable",
+    label: "Stable 2021.2.5",
+    labelFull: "Stable 2021.2.5 (March 2022)",
+    month: "March 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1ax7q1k0vh6hbn1gks75hfnvtdy.htm",
+    items: [
+      { cat: "new", title: "New Faceted Search", body: "The new search facet searches on the asset type. A new Asset Type column displays the type of asset in the Search Results and on the Catalog Home page." },
+      { cat: "new", title: "Enhanced Catalog Home Page", body: "Enhancements include a new asset metrics summary that displays the number of cataloged asset metrics and a new index in the Collection pane to filter on Favorite and Recent collections." },
+      { cat: "enhancement", title: "Revised Search Results Property Panel", body: "The Search Results properties panel has a new Columns tab that displays the columns in a data set along with important metric highlights." },
+      { cat: "change", title: "Enhanced Overview Tab", body: "The Overview tab, which is accessed by drilling down for details about an information asset, has been redesigned to give more importance to columns, column data types, and other metrics such as semantic type and information privacy." }
+    ]
+  },
+  {
+    id: "2021.2.6", type: "stable",
+    label: "Stable 2021.2.6",
+    labelFull: "Stable 2021.2.6 (April 2022)",
+    month: "April 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p00oc2eq03pjk0n1f6frgq5xyrro.htm",
+    items: [
+      { cat: "enhancement", title: "Filter Column Analysis Columns", body: "Now you can filter the columns list in the Column Analysis tab. When you have many columns in the selected asset, you can quickly find the one that you need to explore." },
+      { cat: "new", title: "Locale Search Facet Help", body: "A specialized Help topic is now available when you select the Locale search facet. This topic lists the available values" },
+      { cat: "enhancement", title: "Specify Language and Country for Discovery Agent Locales", body: "Discovery Agents now support separate Language and Country values for discovery locales." }
+    ]
+  },
+  {
+    id: "2022.1.1", type: "stable",
+    label: "Stable 2022.1.1",
+    labelFull: "Stable 2022.1.1 (May 2022)",
+    month: "May 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n07qpm58it0c1qn13kufxq2x1e2z.htm",
+    items: [
+      { cat: "enhancement", title: "Ad Hoc Analysis", body: "You can now use the analyze data feature to run an analysis on the metadata of database assets that were not analyzed when they were added to the information catalog. This feature enables you to access more detailed metadata for databases that were added to the catalog automatically and not added in the discovery agent process." },
+      { cat: "enhancement", title: "Egeria Updates", body: "Top-level analytical objects in SAS Information Catalog are now supported in Egeria repositories. Relationships are established between Viya objects, and these relationships can be viewed in Egeria lineage." },
+      { cat: "enhancement", title: "Updating Review Status and Business Description", body: "More users can now update the Review Status and Business Description of an asset." }
+    ]
+  },
+  {
+    id: "2022.1.2", type: "stable",
+    label: "Stable 2022.1.2",
+    labelFull: "Stable 2022.1.2 (June 2022)",
+    month: "June 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p152j0yl64l65xn1nbf6ld4ppso1.htm",
+    items: [
+      { cat: "new", title: "Access History Retention", body: "You can configure SAS Information Catalog discovery agent to retain the analysis history for a discovery agent that you select in the Discovery Agents window. Retaining analyses can help you follow the changes in your data over a specified number of analysis runs." },
+      { cat: "new", title: "Subject Matter Experts Group", body: "A new Subject Matter Experts group is automatically created when Information Catalog is run under the Information Governance license. Members of the Subject Matter Experts group also are granted the sas.catalog.sme capability, which enables them to change review status and description for an asset." }
+    ]
+  },
+  {
+    id: "2022.1.3", type: "stable",
+    label: "Stable 2022.1.3",
+    labelFull: "Stable 2022.1.3 (July 2022)",
+    month: "July 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0efgusry0sil3n1dmskqaff6gei.htm",
+    items: [
+      { cat: "new", title: "Correlation and Outlier Indicators", body: "You can select a row in a data base asset and see indicators for any correlations or outliers that affect the data in the row." }
+    ]
+  },
+  {
+    id: "2022.1.4", type: "stable",
+    label: "Stable 2022.1.4",
+    labelFull: "Stable 2022.1.4 (August 2022)",
+    month: "August 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0iyzmxkzadh6nn156qykhos82hr.htm",
+    items: [
+      { cat: "enhancement", title: "Analyzed Assets from SAS Applications", body: "You can now see analyses that are created in another SAS application. These analyses are created when you click the View the latest profile and analysis in SAS Information Catalog link in the application." },
+      { cat: "change", title: "Interactive History Diagram", body: "You can click a segment of the diagram in the discovery agent History tab to display a link to the data that it represents. Click the link to see the data in the Search Results window. For example, click the Updated segment to see the updated assets from the discovery agent in the Search Results window." },
+      { cat: "new", title: "Summary Descriptions", body: "Summary descriptions are automatically generated for any database assets that can be analyzed. These descriptions are displayed in the Overview tab for a selected asset and in the Details pane for an asset that you select in the Search Results window." }
+    ]
+  },
+  {
+    id: "2022.09", type: "stable",
+    label: "Stable 2022.09",
+    labelFull: "Stable 2022.09 (September 2022)",
+    month: "September 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0uq2ovvbwr6kbn1nriv4uycyh7w.htm",
+    items: [
+      { cat: "enhancement", title: "Asset Contacts", body: "SAS Information Catalog now supports asset contacts." },
+      { cat: "change", title: "Metadata Updates with CAS Events", body: "Metadata in SAS Information Catalog is automatically updated with CAS Data Events." }
+    ]
+  },
+  {
+    id: "2022.10", type: "stable",
+    label: "Stable 2022.10",
+    labelFull: "Stable 2022.10 (October 2022)",
+    month: "October 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n04f3svbrdw3hxn10h4ektopgnsa.htm",
+    items: [
+      { cat: "new", title: "Review a List of Sampled Metrics", body: "Some of the metrics included in the asset analysis performed in SAS Information Catalog can take a long time to run when the asset processed includes tables that have a large number of rows. To improve the run times for these assets, these metrics are run against a sample set of rows taken from the tables instead of against the full set of rows. These metrics are listed in a table." }
+    ]
+  },
+  {
+    id: "2022.11", type: "stable",
+    label: "Stable 2022.11",
+    labelFull: "Stable 2022.11 (November 2022)",
+    month: "November 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n06xm4o99bx1jun18z6jimmob047.htm",
+    items: [
+      { cat: "change", title: "Performance and Stability Updates", body: "SAS Information Studio was updated to enhance performance and stability." }
+    ]
+  },
+  {
+    id: "2022.12", type: "stable",
+    label: "Stable 2022.12",
+    labelFull: "Stable 2022.12 (December 2022)",
+    month: "December 2022",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0nlke0hjugdr5n15l2vvl8aqtfl.htm",
+    items: [
+      { cat: "enhancement", title: "Asset Status Information Enhanced", body: "The status information for assets in SAS Information Catalog has been enhanced. Now you can click either the status icon or the status label for a selected asset to see a pop-up window that displays the time of the status change, the user who made the change, and any comment entered with the change. This information is available in the Search Results window and the Details window." }
+    ]
+  },
+  {
+    id: "2023.01", type: "stable",
+    label: "Stable 2023.01",
+    labelFull: "Stable 2023.01 (January 2023)",
+    month: "January 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0o68xme99mgvcn17rvfwyck25g8.htm",
+    items: [
+      { cat: "new", title: "Asset Tags", body: "You can add tags to one or more assets included in your SAS Information Catalog instance. These tags can help you collaborate with other users in your organization and improve your data discovery process." },
+      { cat: "new", title: "Error Information for Failed Asset Analysis", body: "When a discovery agent run or an ad hoc analysis run fails, a link to information about the error is displayed." },
+      { cat: "enhancement", title: "Topic Summaries", body: "The database asset summary now includes information about the topic of the data contained in the database. This information identifies a topic, a parent topic, and the most important keywords associated with the data." }
+    ]
+  },
+  {
+    id: "2023.02", type: "stable",
+    label: "Stable 2023.02",
+    labelFull: "Stable 2023.02 (February 2023)",
+    month: "February 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p19aniq20pf9pmn1hjj08xp8rizt.htm",
+    items: [
+      { cat: "new", title: "Copy an Asset URL", body: "You can copy the URL of an asset, paste it into documents and email, and then distribute it to other users." },
+      { cat: "enhancement", title: "Enter One or Two Token Search Queries", body: "You can enter one or two token queries. The search result now offers suggestions for entering an acceptable short query." },
+      { cat: "new", title: "Rebuild an Index That Is Out of Synchronization", body: "An alert icon is displayed when one or more SAS Information Catalogs need to be rebuilt. You can click the icon to rebuild the affected index or indexes." },
+      { cat: "new", title: "Suppress Change Detection in Discovery Agents", body: "When selected, this option suppresses change detection when a Discovery Agent is run against a library. When change detection is suppressed, the tables in the library are always reanalyzed." }
+    ]
+  },
+  {
+    id: "2023.03", type: "stable",
+    label: "Stable 2023.03",
+    labelFull: "Stable 2023.03 (March 2023)",
+    month: "March 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0og8vica1kd8cn0z3pn4fkfn7rf.htm",
+    items: [
+      { cat: "change", title: "Enhanced for Performance and Stability", body: "For the 2023.03 release, SAS Information Catalog has been updated to enhance performance and stability." }
+    ]
+  },
+  {
+    id: "2023.04", type: "stable",
+    label: "Stable 2023.04",
+    labelFull: "Stable 2023.04 (April 2023)",
+    month: "April 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1hy1uvvxbqrgwn1t7y4y3yzane1.htm",
+    items: [
+      { cat: "enhancement", title: "Add and Maintain Group Contacts", body: "Now you can add groups as contacts. Use the drop-down menu to limit your contacts search to users, groups, or users and groups." },
+      { cat: "new", title: "Enable or Disable the SAS Information Catalog Tour", body: "You can now enable or disable the tour for your implementation of SAS Information Catalog with a configuration setting in SAS Environment Manager. When you disable the setting, the tour is not automatically run the first time that a new user logs in to SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2023.05", type: "stable",
+    label: "Stable 2023.05",
+    labelFull: "Stable 2023.05 (May 2023)",
+    month: "May 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1t0xgaqcufl2wn17u7jx5lxt8b9.htm",
+    items: [
+      { cat: "enhancement", title: "Deep Link to Ad Hoc Analysis History", body: "Now you can create a deep link to the record that is created when an ad hoc analysis is run for a SAS Information Catalog database asset." },
+      { cat: "new", title: "Read Access Required to Access SAS Information Catalog Assets", body: "Access to assets within SAS Information Catalog requires that you have Read access to the type definition and all of its ancestors. This requirement enables administrators to create and manage a small set of rules." }
+    ]
+  },
+  {
+    id: "2023.06", type: "stable",
+    label: "Stable 2023.06",
+    labelFull: "Stable 2023.06 (June 2023)",
+    month: "June 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n17nm9wsx0f9jtn1g3ip2c8bd8k3.htm",
+    items: [
+      { cat: "enhancement", title: "Advanced Options for Ad Hoc Analysis", body: "Now you can configure options when you run an ad hoc analysis of a database asset. These options affect the level of detail included in the analysis and the amount of time that the analysis takes to run." }
+    ]
+  },
+  {
+    id: "2023.07", type: "stable",
+    label: "Stable 2023.07",
+    labelFull: "Stable 2023.07 (July 2023)",
+    month: "July 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1bp075xlnamw6n1855530de7ubn.htm",
+    items: [
+      { cat: "change", title: "Performance and Stability Updates", body: "SAS Information Catalog was updated to enhance performance and stability." }
+    ]
+  },
+  {
+    id: "2023.08", type: "stable",
+    label: "Stable 2023.08",
+    labelFull: "Stable 2023.08 (August 2023)",
+    month: "August 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0piveo8yxmp5xn1ls1i9nhtyqz1.htm",
+    items: [
+      { cat: "new", title: "Changing the Compute Context", body: "Sometimes resources such as tables and libraries are defined and scoped to a specific compute context. The compute context is used to configure and crawl catalog data for your instance of SAS Information Catalog. If the default compute context does not give you access to the resources that you need in your catalog, you can select a different compute context." },
+      { cat: "new", title: "More Meaningful Sentiment Analysis", body: "In previous releases, a Neutral value reported in sentiment analysis could mean that a string contains either a value of no sentiment or a value of mixed positive and negative sentiments. Beginning with this release, a Neutral value means that a string has a balanced mix of positive and negative sentiment values. Strings that have no sentiment value are no longer included in sentiment analysis." }
+    ]
+  },
+  {
+    id: "2023.09", type: "stable",
+    label: "Stable 2023.09",
+    labelFull: "Stable 2023.09 (September 2023)",
+    month: "September 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1atf9rgbirl8tn1e5nizb4dz6z0.htm",
+    items: [
+      { cat: "new", title: "Metadata Clean Up", body: "Administrators can run jobs in SAS Environment Manager to clean up unnecessary or broken metadata such as blank or duplicate rows." },
+      { cat: "new", title: "My Data Folder", body: "The My Data folder is now available in the Collections section of the SAS Information Catalog Home window. When you click it, a list of tables matching the query: +library.name:casuser* is displayed. This query captures table assets such as those located in casuser and casuserhdfs for the specified user." }
+    ]
+  },
+  {
+    id: "2023.10", type: "stable",
+    label: "Stable 2023.10",
+    labelFull: "Stable 2023.10 (October 2023)",
+    month: "October 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1ddld3cqvwiw2n10dkn70kqaf9z.htm",
+    items: [
+      { cat: "new", title: "Analysis Options", body: "You can set options before you analyze assets with a discovery agent in SAS Information Catalog. You can run either a basic metadata analysis or a data profile analysis." },
+      { cat: "enhancement", title: "Resources for Downloading Metadata and Uploading It to CAS", body: "You can use the SAS Information Catalog REST API to either download metadata for data sets or upload metadata to a library in a CAS server. This ability gives you several options to choose the type of metadata that you need and the manner of extraction. These processes enable you to handle metadata as in-memory tables in a library. The metadata can be of various types, such as data dictionaries, detailed metrics, or a combination of data dictionary and additional profile metrics." },
+      { cat: "new", title: "SAS Information Catalog REST API", body: "The SAS Information Catalog REST API is now available. It serves as the programming interface to the Catalog Service." },
+      { cat: "enhancement", title: "Semantic Type Remediation", body: "SAS Information Catalog now supports semantic type remediation, which enables you to specify or change the semantic type assigned to a column in a table that has been analyzed." }
+    ]
+  },
+  {
+    id: "2023.11", type: "stable",
+    label: "Stable 2023.11",
+    labelFull: "Stable 2023.11 (November 2023)",
+    month: "November 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0ocfuwhf3hsz0n18afuyrwkbgqd.htm",
+    items: [
+      { cat: "new", title: "Analysis Options", body: "You can set options before you perform an ad hoc analysis on an asset within SAS Information Catalog." },
+      { cat: "enhancement", title: "Updated Search Topic", body: "The Help topic that covers search in the SAS Information Catalog User&#039;s Guide has been updated. The new topic focuses on the most common types of queries and includes examples of each. It also provides tips for searching more efficiently." }
+    ]
+  },
+  {
+    id: "2023.12", type: "stable",
+    label: "Stable 2023.12",
+    labelFull: "Stable 2023.12 (December 2023)",
+    month: "December 2023",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p10b9rebtoy8don11zksandwf0yo.htm",
+    items: [
+      { cat: "enhancement", title: "Suggested Custom Options for Analysis", body: "You can enter custom options to customize your analysis before you run it. A table has been added that contains 18 commonly used custom options that you can use." }
+    ]
+  },
+  {
+    id: "2024.01", type: "stable",
+    label: "Stable 2024.01",
+    labelFull: "Stable 2024.01 (January 2024)",
+    month: "January 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0by69b8xye10hn1di4pjf2fm0ll.htm",
+    items: [
+      { cat: "new", title: "Clear Search Feature", body: "You can click the Clear Search icon in the Search field to clear your query." },
+      { cat: "new", title: "SAS OpenMetadata Connector for SAS Information Catalog", body: "Starting with the 2024.01 release, you can use the SAS OpenMetadata connector to automatically add SAS Information Catalog metadata to an OpenMetadata metadata repository." },
+      { cat: "new", title: "Update to Rebuilding Indexes Feature", body: "Starting with the 2024.01 release, you can adjust the threshold for rebuilding indexes with the indexOutOFSyncLimit configuration option in the Catalog service in SAS Environment Manager. By default, this option is set to 5 percent. Try resetting the option to 10 percent when you experience excessive rebuilds." }
+    ]
+  },
+  {
+    id: "2024.02", type: "stable",
+    label: "Stable 2024.02",
+    labelFull: "Stable 2024.02 (February 2024)",
+    month: "February 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n00aj5im5mupu2n1il4t52oqhqq9.htm",
+    items: [
+      { cat: "new", title: "Glossary for SAS Information Catalog", body: "Glossary is a component that enables you to manage business terms and associate them with SAS Information Catalog assets. It supports a collaborative approach to managing this information. The glossary feature requires a SAS Information Governance license." }
+    ]
+  },
+  {
+    id: "2024.03", type: "stable",
+    label: "Stable 2024.03",
+    labelFull: "Stable 2024.03 (March 2024)",
+    month: "March 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n01crbxlav8tyzn1m7ohup9xvat3.htm",
+    items: [
+      { cat: "enhancement", title: "Updates to the Glossary Feature", body: "You can now remove the parent term from a selected glossary term and delete a term type. Removing the parent term turns the term into a root glossary term. You can delete only term types with no assigned terms, and you cannot delete the default term type." }
+    ]
+  },
+  {
+    id: "2024.04", type: "stable",
+    label: "Stable 2024.04",
+    labelFull: "Stable 2024.04 (April 2024)",
+    month: "April 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1t8h8tvww2rozn1khokv125y44i.htm",
+    items: [
+      { cat: "new", title: "Classifications Window Now Available", body: "You can access the Classfications. Once there, you can review and manage the semantic types that are used for much of the analytical work performed in SAS Information Catalog. You can also open a selected semantic type and administrators can update its information privacy setting." },
+      { cat: "enhancement", title: "Updates to the Glossary Feature", body: "Term types now support four new attribute types: Boolean, date, date and time, and time. You also can import .sasxfer files into the glossary. These files enable you to migrate the metadata associated with terms and term types in SAS Business Data Network to the glossary contained in SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2024.05", type: "stable",
+    label: "Stable 2024.05",
+    labelFull: "Stable 2024.05 (May 2024)",
+    month: "May 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0itvipipv9pvwn18o9aubihtdgb.htm",
+    items: [
+      { cat: "new", title: "Indexes Checked Before They Are Rebuilt", body: "SAS Information Catalog indexes are checked when the rebuilding job is run to determine whether the rebuild is needed. If a rebuild is not needed, the rebuilding job is stopped." }
+    ]
+  },
+  {
+    id: "2024.06", type: "stable",
+    label: "Stable 2024.06",
+    labelFull: "Stable 2024.06 (June 2024)",
+    month: "June 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1nrdi6m4maixwn10qyjn216eurs.htm",
+    items: [
+      { cat: "new", title: "Reduced Default Sample Size for Text-Based Analyses", body: "The default number of rows used in text analyses in SAS Information Catalog has been reduced to 500. This setting improves performance without degrading the accuracy of the results of the analyses." }
+    ]
+  },
+  {
+    id: "2024.07", type: "stable",
+    label: "Stable 2024.07",
+    labelFull: "Stable 2024.07 (July 2024)",
+    month: "July 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0j0246ngkxq50n1bdhns712452g.htm",
+    items: [
+      { cat: "new", title: "Glossary REST API", body: "The Glossary API is now available. It serves as the programming interface to the glossary feature in SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2024.08", type: "stable",
+    label: "Stable 2024.08",
+    labelFull: "Stable 2024.08 (August 2024)",
+    month: "August 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0sbi2yqu58vf1n17a0z4aidaj3z.htm",
+    items: [
+      { cat: "new", title: "More Detailed Library or Folder Information about Assets", body: "More detailed information is available about certain asset types." },
+      { cat: "new", title: "New Search Facets for SAS Studio Asset Types", body: "New search facets have been added to SAS Information Catalog search for StepCount, StepName, and StepType." },
+      { cat: "new", title: "Reload Relationships after Deploying an Update", body: "Administrators can run a job to update information about one or more asset types in SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2024.09", type: "stable",
+    label: "Stable 2024.09",
+    labelFull: "Stable 2024.09 (September 2024)",
+    month: "September 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0j6rutvy64a5bn13nea1g8o1xi7.htm",
+    items: [
+      { cat: "new", title: "Import Non-Text Attributes into Glossary", body: "You can include Boolean, date, time, and date and time attributes for the glossary terms in the CVS files that you import into SAS Information Catalog." },
+      { cat: "new", title: "Save Column Settings in SAS Information Catalog Tables", body: "The changes that you make to column selection and column order with the Manage columns button are persisted beyond the current session. The Manage columns button is available in the Search Results page and the tables in the Collections section of the Catalog Home window." }
+    ]
+  },
+  {
+    id: "2024.10", type: "stable",
+    label: "Stable 2024.10",
+    labelFull: "Stable 2024.10 (October 2024)",
+    month: "October 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n0aatu09b033bln1jv36w60jp38k.htm",
+    items: [
+      { cat: "enhancement", title: "Changes from Previous Releases", body: "The root URL for the SAS Viya platform now routes users to https://prod.example.com/SASLanding/. Previously, the root URL was routed to https://prod.example.com/SASDrive/ by default." },
+      { cat: "new", title: "New Welcome to SAS Viya Page", body: "On the new Welcome to SAS Viya page, you can access demos, learn more about SAS Viya platform applications, and change your global settings. By default, this page appears when you sign in to a SAS Viya platform application. If you have used the Initial view global setting to specify what you want to open at start-up, that setting is honored and the Welcome to SAS Viya page does not appear." },
+      { cat: "new", title: "Support for Column Annotations", body: "You can add notes to the columns displayed in the Descriptive Measures, Metadata Measures, and Data Quality Measures views in the Column Analysis tab in the Details window." }
+    ]
+  },
+  {
+    id: "2024.11", type: "stable",
+    label: "Stable 2024.11",
+    labelFull: "Stable 2024.11 (November 2024)",
+    month: "November 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1ggzj8e1jzkvan1wx8h0aokcz67.htm",
+    items: [
+      { cat: "change", title: "Performance and Stability Updates", body: "SAS Information Catalog was updated to enhance performance and stability." }
+    ]
+  },
+  {
+    id: "2024.12", type: "stable",
+    label: "Stable 2024.12",
+    labelFull: "Stable 2024.12 (December 2024)",
+    month: "December 2024",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0uawn7pzvb8tdn1k8v8ayoq8ih5.htm",
+    items: [
+      { cat: "change", title: "Performance and Stability Updates", body: "SAS Information Catalog was updated to enhance performance and stability." }
+    ]
+  },
+  {
+    id: "2025.01", type: "stable",
+    label: "Stable 2025.01",
+    labelFull: "Stable 2025.01 (January 2025)",
+    month: "January 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1rjlszkg9dwf6n1q6l754tldxxh.htm",
+    items: [
+      { cat: "new", title: "Add Hyperlinks to Column Notes", body: "You can add hyperlinks to the column notes for columns in the Column Analysis tab." }
+    ]
+  },
+  {
+    id: "2025.02", type: "stable",
+    label: "Stable 2025.02",
+    labelFull: "Stable 2025.02 (February 2025)",
+    month: "February 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n19pkinv3i894qn1wq83s13ul5u3.htm",
+    items: [
+      { cat: "new", title: "Add Tags to Columns in Table Assets", body: "You can add tags to the columns in table assets. A column.tags search facet is also available. You can use it to search for the columns that are associated with a specified tag." }
+    ]
+  },
+  {
+    id: "2025.03", type: "stable",
+    label: "Stable 2025.03",
+    labelFull: "Stable 2025.03 (March 2025)",
+    month: "March 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1kw6mrysh0e9zn1fkodv0bhx50r.htm",
+    items: [
+      { cat: "new", title: "New Custom Analysis Options", body: "Two new custom options were added to the list of analysis options: Use the sample data set for computing descriptive statistics and Sample size of the sample data set for computing descriptive statistics." }
+    ]
+  },
+  {
+    id: "2025.04", type: "stable",
+    label: "Stable 2025.04",
+    labelFull: "Stable 2025.04 (April 2025)",
+    month: "April 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1o38bni9n05m2n1syw6q0zrz4km.htm",
+    items: [
+      { cat: "enhancement", title: "Performance and Stability Updates", body: "SAS Information Catalog was updated to enhance performance and stability." }
+    ]
+  },
+  {
+    id: "2025.05", type: "stable",
+    label: "Stable 2025.05",
+    labelFull: "Stable 2025.05 (May 2025)",
+    month: "May 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1wknwqi7f9dlwn1ly9mbklyprjr.htm",
+    items: [
+      { cat: "new", title: "Discovery Agent Performance Update", body: "Only in-memory tables are profiled when newly created discovery agents are run. This setting improves the performance of profiling. Existing discovery agents continue to profile tables that are both loaded and unloaded into memory." }
+    ]
+  },
+  {
+    id: "2025.06", type: "stable",
+    label: "Stable 2025.06",
+    labelFull: "Stable 2025.06 (June 2025)",
+    month: "June 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0d0u1fdkij23un1d6o70vgcfxfb.htm",
+    items: [
+      { cat: "enhancement", title: "Refreshed SAS Viya Themes", body: "The SAS Viya themes have been refreshed with improved focus indicator visibility, an updated Dark theme, an updated graph palette with new default colors, an updated High Contrast theme, redesigned elements (buttons, input fields, tiles), and a new typeface with improved legibility." }
+    ]
+  },
+  {
+    id: "2025.07", type: "stable",
+    label: "Stable 2025.07",
+    labelFull: "Stable 2025.07 (July 2025)",
+    month: "July 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0x9qkkjw2sku5n1hs1qonaxkmxd.htm",
+    items: [
+      { cat: "new", title: "New Preview Data Tab", body: "For table assets, the new Preview Data tab replaces the Sample Data tab. The new Preview Data tab provides improved performance for large tables, can display up to 5,000 rows of sample data, and enables you to select and copy values from the preview table." }
+    ]
+  },
+  {
+    id: "2025.08", type: "stable",
+    label: "Stable 2025.08",
+    labelFull: "Stable 2025.08 (August 2025)",
+    month: "August 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n12udiim7zn2eun1v01xiwxz1scp.htm",
+    items: [
+      { cat: "change", title: "Changes from Previous Releases", body: "When you analyze data in a SAS compute library, the Sample percent, Maximum data size, and Maximum frequency count options are no longer available to select. In previous releases, those options were ignored for compute data. Topics are no longer created when you analyze assets, and the Topic, TopicKeywords, and TopicParent search facets are no longer available." }
+    ]
+  },
+  {
+    id: "2025.09", type: "stable",
+    label: "Stable 2025.09",
+    labelFull: "Stable 2025.09 (September 2025)",
+    month: "September 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1au192rgrslt8n1eesjewbqh04f.htm",
+    items: [
+      { cat: "new", title: "New Search Facets for Data Flows", body: "The new StepInputColumn and StepOutputColumn search facets enable you to search for SAS Studio data flows by the input and output columns in the flow steps." },
+      { cat: "change", title: "Changes from Previous Releases", body: "The My Data tab is no longer available. Data plans are no longer available. The StepColumn search facet has been renamed to StepInputColumn." }
+    ]
+  },
+  {
+    id: "2025.12", type: "stable",
+    label: "Stable 2025.12",
+    labelFull: "Stable 2025.12 (December 2025)",
+    month: "December 2025",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p1dtibp1aowus2n1l4ichvuhvjlm.htm",
+    items: [
+      { cat: "enhancement", title: "Enhanced User Interface for the Overview and Column Analysis Tabs", body: "When you are viewing assets, the Overview and Column Analysis tabs have an enhanced user interface. The table visualizations are easier to use and have new right-click menus." },
+      { cat: "change", title: "Changes from Previous Releases", body: "In the Column Analysis tab, the names of the Descriptive Measures, Metadata Measures, and Data Quality Measures tables have been simplified to Descriptive, Metadata, and Data Quality, respectively." }
+    ]
+  },
+  {
+    id: "2026.02", type: "stable",
+    label: "Stable 2026.02",
+    labelFull: "Stable 2026.02 (February 2026)",
+    month: "February 2026",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1r1wzl4pqqjqgn1fksac4wcjuyr.htm",
+    items: [
+      { cat: "new", title: "SAS Viya Copilot for SAS Information Catalog", body: "SAS Viya Copilot for SAS Information Catalog is a set of features and capabilities that use LLM (large-language models) to help you complete data governance tasks. The copilot can provide instructions from the documentation to help you use SAS Information Catalog." }
+    ]
+  },
+  {
+    id: "2026.03", type: "stable",
+    label: "Stable 2026.03",
+    labelFull: "Stable 2026.03 (March 2026)",
+    month: "March 2026",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/n1oc4qkfx2da5nn12jppsj20xart.htm",
+    items: [
+      { cat: "new", title: "New Schema Extraction Agent", body: "The new schema extraction agent enables you to rapidly index the assets in your libraries and retrieve their basic metadata. A schema extraction agent is created automatically for each library in your environment." }
+    ]
+  },
+  {
+    id: "2026.04", type: "stable",
+    label: "Stable 2026.04",
+    labelFull: "Stable 2026.04 (April 2026)",
+    month: "April 2026",
+    url: "https://documentation.sas.com/doc/en/infocatcdc/v_055/infocatwn/p0xfpogh8y9cyun0zqidmnij0nnm.htm",
+    items: [
+      { cat: "new", title: "New Details View for Assets", body: "The details view for assets is redesigned and enhanced for improved usability. The details view provides an easy overview of your asset details." },
+      { cat: "new", title: "Azure Databricks Support", body: "Azure Databricks has been tested and validated as a data source for discovery agents and schema extraction agents." },
+      { cat: "enhancement", title: "Licensing Change for Column Notes", body: "The SAS Information Governance license is no longer required to use the column notes feature and the Column.note search facet." },
+      { cat: "change", title: "Changes from Previous Releases", body: "Semantic types are now referred to as classifications, and semantic type remediation is now referred to as reclassification. The Column.classification search facet replaces the Column.semanticType facet." }
+    ]
+  }
+];
+
+const allReleases = [...ltsReleases, ...stableReleases].sort((a, b) => sortKey(a) - sortKey(b));
+
+let currentMode = 'both';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-both').className   = 'mode-btn' + (mode === 'both'   ? ' active-both'   : '');
+  document.getElementById('mode-lts').className    = 'mode-btn' + (mode === 'lts'    ? ' active-lts'    : '');
+  document.getElementById('mode-stable').className = 'mode-btn' + (mode === 'stable' ? ' active-stable' : '');
+  rebuildDropdowns();
+  updateButton();
+}
+
+function getFilteredReleases() {
+  if (currentMode === 'lts')    return allReleases.filter(r => r.type === 'lts');
+  if (currentMode === 'stable') return allReleases.filter(r => r.type === 'stable');
+  return allReleases;
+}
+
+function rebuildDropdowns() {
+  const releases = getFilteredReleases();
+  const fromSel  = document.getElementById('from-version');
+  const toSel    = document.getElementById('to-version');
+  const prevFrom = fromSel.value;
+  const prevTo   = toSel.value;
+
+  fromSel.innerHTML = '<option value="" disabled>Select your starting version…</option>';
+  toSel.innerHTML   = '<option value="" disabled>Select your target version…</option>';
+
+  releases.forEach(r => {
+    const o1 = new Option(r.labelFull, r.id + '__' + r.type);
+    const o2 = new Option(r.labelFull, r.id + '__' + r.type);
+    if (r.type === 'lts') { o1.style.fontWeight = o2.style.fontWeight = '700'; }
+    fromSel.appendChild(o1);
+    toSel.appendChild(o2);
+  });
+
+  if ([...fromSel.options].some(o => o.value === prevFrom)) fromSel.value = prevFrom;
+  if ([...toSel.options].some(o => o.value === prevTo))     toSel.value   = prevTo;
+}
+
+function updateButton() {
+  const btn = document.getElementById('show-btn');
+  btn.disabled = !(document.getElementById('from-version').value && document.getElementById('to-version').value);
+}
+
+document.getElementById('from-version').addEventListener('change', updateButton);
+document.getElementById('to-version').addEventListener('change', updateButton);
+
+rebuildDropdowns();
+
+function showChanges() {
+  const fromVal = document.getElementById('from-version').value;
+  const toVal   = document.getElementById('to-version').value;
+  if (!fromVal || !toVal) return;
+
+  const releases = getFilteredReleases();
+  const fromIdx  = releases.findIndex(r => r.id + '__' + r.type === fromVal);
+  const toIdx    = releases.findIndex(r => r.id + '__' + r.type === toVal);
+
+  const placeholder = document.getElementById('placeholder');
+  const noChanges   = document.getElementById('no-changes');
+  const results     = document.getElementById('results');
+  const summaryBar  = document.getElementById('summary-bar');
+  const statsBar    = document.getElementById('stats-bar');
+
+  placeholder.style.display = 'none';
+  noChanges.style.display   = 'none';
+  results.innerHTML         = '';
+  statsBar.style.display    = 'none';
+
+  if (fromIdx < 0 || toIdx < 0 || fromIdx >= toIdx) {
+    noChanges.style.display = 'block';
+    summaryBar.style.display = 'none';
+    return;
+  }
+
+  const relevant = releases.slice(fromIdx + 1, toIdx + 1);
+  if (relevant.length === 0) {
+    noChanges.style.display = 'block';
+    summaryBar.style.display = 'none';
+    return;
+  }
+
+  const fromR = releases[fromIdx];
+  const toR   = releases[toIdx];
+
+  let counts = { new: 0, enhancement: 0, breaking: 0, removal: 0, deprecation: 0, change: 0 };
+  let ltsCount = 0, stableCount = 0;
+  relevant.forEach(r => {
+    if (r.type === 'lts') ltsCount++; else stableCount++;
+    r.items.forEach(item => { if (counts[item.cat] !== undefined) counts[item.cat]++; });
+  });
+
+  summaryBar.innerHTML = `
+    <span class="path">${fromR.labelFull}</span>
+    <span style="color:#888;margin:0 6px;">→</span>
+    <span class="path">${toR.labelFull}</span>
+    <span class="meta">(${relevant.length} release${relevant.length !== 1 ? 's' : ''} in range)</span>
+  `;
+  summaryBar.style.display = 'block';
+
+  statsBar.innerHTML = '';
+  if (ltsCount)              statsBar.innerHTML += `<span class="stat-chip chip-lts-count">🔒 ${ltsCount} LTS release${ltsCount!==1?'s':''}</span>`;
+  if (stableCount)           statsBar.innerHTML += `<span class="stat-chip chip-stable-count">🔄 ${stableCount} Stable release${stableCount!==1?'s':''}</span>`;
+  if (counts.new)            statsBar.innerHTML += `<span class="stat-chip chip-new">✦ ${counts.new} New Feature${counts.new!==1?'s':''}</span>`;
+  if (counts.enhancement)    statsBar.innerHTML += `<span class="stat-chip chip-enhancement">⬆ ${counts.enhancement} Enhancement${counts.enhancement!==1?'s':''}</span>`;
+  if (counts.breaking)       statsBar.innerHTML += `<span class="stat-chip chip-breaking">⚠ ${counts.breaking} Breaking Change${counts.breaking!==1?'s':''}</span>`;
+  if (counts.removal)        statsBar.innerHTML += `<span class="stat-chip chip-removal">✖ ${counts.removal} Removal${counts.removal!==1?'s':''}</span>`;
+  if (counts.deprecation)    statsBar.innerHTML += `<span class="stat-chip chip-deprecation">⏳ ${counts.deprecation} Deprecation${counts.deprecation!==1?'s':''}</span>`;
+  if (counts.change)         statsBar.innerHTML += `<span class="stat-chip chip-change">⚙ ${counts.change} Change${counts.change!==1?'s':''}</span>`;
+  statsBar.style.display = 'flex';
+
+  let lastType = null;
+  relevant.forEach((r, i) => {
+    if (currentMode === 'both' && r.type !== lastType && i > 0) {
+      const divider = document.createElement('div');
+      divider.className = 'timeline-divider';
+      divider.innerHTML = `<span>${r.type === 'lts' ? '🔒 LTS Release' : '🔄 Stable Release'}</span>`;
+      results.appendChild(divider);
+    }
+    lastType = r.type;
+
+    const section = document.createElement('div');
+    section.className = `release-section type-${r.type}`;
+
+    const badge = r.type === 'lts'
+      ? `<span class="badge-lts">LTS</span>`
+      : `<span class="badge-stable">Stable</span>`;
+
+    const headerClass = r.type === 'lts' ? 'lts-header' : 'stable-header';
+
+    section.innerHTML = `
+      <div class="release-header ${headerClass}">
+        <h2>${r.labelFull}${badge}</h2>
+        <a href="${r.url}" target="_blank">View in SAS Help Center ↗</a>
+      </div>
+      <div class="release-body">
+        ${r.note ? `<p class="note-box">ℹ ${r.note}</p>` : ''}
+        ${renderItems(r.items, 'new',         '✦ New Features')}
+        ${renderItems(r.items, 'enhancement', '⬆ Enhancements')}
+        ${renderItems(r.items, 'breaking',    '⚠ Breaking Changes')}
+        ${renderItems(r.items, 'removal',     '✖ Removals')}
+        ${renderItems(r.items, 'deprecation', '⏳ Deprecations')}
+        ${renderItems(r.items, 'change',      '⚙ Changes')}
+      </div>
+    `;
+    results.appendChild(section);
+  });
+}
+
+function renderItems(items, cat, label) {
+  const filtered = items.filter(i => i.cat === cat);
+  if (!filtered.length) return '';
+  return `
+    <div class="category-block cat-${cat}">
+      <div class="category-title">${label}</div>
+      ${filtered.map(item => `
+        <div class="feature-item">
+          <h4>${item.title}</h4>
+          <p>${item.body.replace(/\n/g, '<br/>')}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

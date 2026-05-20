@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAS® Visual Analytics — Combined Changes Explorer (LTS + Stable)</title>
+  <style>
+    :root {
+      --sas-blue: #0275d8;
+      --sas-dark: #003366;
+      --sas-light-bg: #f4f7fb;
+      --sas-border: #d0dce8;
+      --sas-accent: #e8f0f9;
+      --lts-bg: #e8f0fa;
+      --lts-border: #4a7fc1;
+      --stable-bg: #e8f5e9;
+      --stable-border: #43a047;
+      --critical-bg: #fff3cd;
+      --critical-border: #f0ad4e;
+      --removal-bg: #fdf2f2;
+      --removal-border: #e57373;
+      --new-bg: #f0fdf4;
+      --new-border: #66bb6a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--sas-light-bg);
+      color: #222;
+      line-height: 1.6;
+    }
+    header {
+      background: var(--sas-dark);
+      color: white;
+      padding: 20px 32px;
+    }
+    header .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.5px; }
+    header .subtitle { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+    .controls {
+      background: white;
+      border-bottom: 2px solid var(--sas-border);
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-end;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    .control-group label { font-size: 0.78rem; font-weight: 700; color: #555; text-transform: uppercase; letter-spacing: 0.5px; }
+    .control-group select {
+      padding: 10px 40px 10px 14px;
+      font-size: 0.95rem;
+      border: 2px solid var(--sas-border);
+      border-radius: 6px;
+      background: white;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23555' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+      min-width: 240px;
+      color: #222;
+    }
+    .control-group select:focus { outline: none; border-color: var(--sas-blue); }
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 8px 16px;
+      border: 2px solid var(--sas-border);
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      transition: all 0.15s;
+    }
+    .mode-btn:hover { border-color: var(--sas-blue); color: var(--sas-blue); }
+    .mode-btn.active-lts { background: var(--lts-bg); border-color: var(--lts-border); color: var(--lts-border); }
+    .mode-btn.active-stable { background: var(--stable-bg); border-color: var(--stable-border); color: #2e7d32; }
+    .mode-btn.active-both { background: #fff8e1; border-color: #f9a825; color: #e65100; }
+    .btn-show {
+      padding: 10px 28px;
+      background: var(--sas-blue);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-show:hover { background: var(--sas-dark); }
+    .btn-show:disabled { background: #aaa; cursor: default; }
+    .badge-lts {
+      display: inline-block;
+      background: var(--lts-bg);
+      color: var(--lts-border);
+      border: 1px solid var(--lts-border);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .badge-stable {
+      display: inline-block;
+      background: var(--stable-bg);
+      color: #2e7d32;
+      border: 1px solid var(--stable-border);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    #summary-bar {
+      display: none;
+      background: var(--sas-accent);
+      border-bottom: 1px solid var(--sas-border);
+      padding: 12px 32px;
+      font-size: 0.95rem;
+    }
+    #summary-bar .path { font-weight: 700; color: var(--sas-dark); }
+    #summary-bar .meta { color: #555; margin-left: 8px; font-size: 0.88rem; }
+    main { padding: 28px 32px; max-width: 980px; margin: 0 auto; }
+    #placeholder {
+      text-align: center;
+      padding: 80px 32px;
+      color: #888;
+    }
+    #placeholder .icon { font-size: 3rem; margin-bottom: 16px; }
+    #placeholder p { font-size: 1.05rem; }
+    .release-section {
+      background: white;
+      border: 1px solid var(--sas-border);
+      border-radius: 10px;
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .release-section.type-lts { border-left: 4px solid var(--lts-border); }
+    .release-section.type-stable { border-left: 4px solid var(--stable-border); }
+    .release-header {
+      color: white;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .release-header.lts-header { background: var(--sas-dark); }
+    .release-header.stable-header { background: #1b5e20; }
+    .release-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .release-header a { color: rgba(255,255,255,0.75); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+    .release-header a:hover { color: white; }
+    .release-body { padding: 18px 20px; }
+    .category-block { margin-bottom: 18px; }
+    .category-block:last-child { margin-bottom: 0; }
+    .category-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+    .cat-new .category-title { background: var(--new-bg); color: #2e7d32; border: 1px solid var(--new-border); }
+    .cat-enhancement .category-title { background: #e8f4fd; color: #1565c0; border: 1px solid #90caf9; }
+    .cat-breaking .category-title { background: var(--critical-bg); color: #b45309; border: 1px solid var(--critical-border); }
+    .cat-removal .category-title { background: var(--removal-bg); color: #c62828; border: 1px solid var(--removal-border); }
+    .cat-deprecation .category-title { background: #fdf4e7; color: #795548; border: 1px solid #ffcc80; }
+    .cat-change .category-title { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+    .feature-item {
+      border-left: 3px solid var(--sas-border);
+      padding: 9px 14px;
+      margin-bottom: 8px;
+      border-radius: 0 6px 6px 0;
+      background: #fafafa;
+    }
+    .cat-new .feature-item { border-left-color: var(--new-border); background: var(--new-bg); }
+    .cat-enhancement .feature-item { border-left-color: #90caf9; background: #e8f4fd; }
+    .cat-breaking .feature-item { border-left-color: var(--critical-border); background: var(--critical-bg); }
+    .cat-removal .feature-item { border-left-color: var(--removal-border); background: var(--removal-bg); }
+    .cat-deprecation .feature-item { border-left-color: #ffcc80; background: #fdf4e7; }
+    .cat-change .feature-item { border-left-color: #ce93d8; background: #f3e5f5; }
+    .feature-item h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 4px; color: #111; }
+    .feature-item p, .feature-item ul { font-size: 0.86rem; color: #444; }
+    .feature-item ul { padding-left: 18px; margin-top: 4px; }
+    .feature-item li { margin-bottom: 3px; }
+    .note-box {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      padding: 6px 10px;
+      background: rgba(0,0,0,0.04);
+      border-radius: 4px;
+      color: #555;
+    }
+    #no-changes { display: none; text-align: center; padding: 60px 32px; color: #888; }
+    .stats-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .stat-chip {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .chip-new { background: var(--new-bg); color: #2e7d32; border: 1px solid var(--new-border); }
+    .chip-enhancement { background: #e8f4fd; color: #1565c0; border: 1px solid #90caf9; }
+    .chip-breaking { background: var(--critical-bg); color: #b45309; border: 1px solid var(--critical-border); }
+    .chip-removal { background: var(--removal-bg); color: #c62828; border: 1px solid var(--removal-border); }
+    .chip-deprecation { background: #fdf4e7; color: #795548; border: 1px solid #ffcc80; }
+    .chip-change { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+    .chip-lts-count { background: var(--lts-bg); color: var(--lts-border); border: 1px solid var(--lts-border); }
+    .chip-stable-count { background: var(--stable-bg); color: #2e7d32; border: 1px solid var(--stable-border); }
+    .timeline-divider {
+      text-align: center;
+      margin: 16px 0;
+      color: #999;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+    }
+    .timeline-divider::before {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: 50%;
+      border-top: 1px dashed #ccc;
+      z-index: 0;
+    }
+    .timeline-divider span {
+      background: var(--sas-light-bg);
+      padding: 0 12px;
+      position: relative;
+      z-index: 1;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      color: #999;
+      border-top: 1px solid var(--sas-border);
+      margin-top: 40px;
+    }
+    footer a { color: var(--sas-blue); }
+    @media (max-width: 700px) {
+      header, .controls, main { padding: 16px; }
+      .control-group select { min-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SAS® Visual Analytics</div>
+  <div class="subtitle">Combined LTS + Stable Release Changes Explorer &nbsp;·&nbsp; Last updated May 12, 2026</div>
+</header>
+
+<div class="controls">
+  <div class="control-group">
+    <label>View Mode</label>
+    <div class="mode-toggle">
+      <button class="mode-btn active-both" id="mode-both" onclick="setMode('both')">📋 Both (LTS &amp; Stable)</button>
+      <button class="mode-btn" id="mode-lts" onclick="setMode('lts')">🔒 LTS Only</button>
+      <button class="mode-btn" id="mode-stable" onclick="setMode('stable')">🔄 Stable Only</button>
+    </div>
+  </div>
+  <div class="control-group">
+    <label>I am currently on</label>
+    <select id="from-version">
+      <option value="" disabled selected>Select your starting version…</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <label>I want to see up to</label>
+    <select id="to-version">
+      <option value="" disabled selected>Select your target version…</option>
+    </select>
+  </div>
+  <button class="btn-show" id="show-btn" onclick="showChanges()" disabled>Show Changes</button>
+</div>
+
+<div id="summary-bar"></div>
+
+<main>
+  <div id="placeholder">
+    <div class="icon">🔍</div>
+    <p>Select a mode and version range above to explore changes.<br/>Mix and match LTS and stable releases to see exactly what changed.</p>
+  </div>
+  <div id="no-changes">
+    <div style="font-size:2rem;margin-bottom:12px;">✅</div>
+    <p>No releases found between the selected versions in the current mode.<br/>Try selecting a later target or switching modes.</p>
+  </div>
+  <div class="stats-bar" id="stats-bar"></div>
+  <div id="results"></div>
+</main>
+
+<footer>
+  Data sourced from the <a href="https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1dg5f29abljdsn1hzvcx26wqs55.htm" target="_blank">SAS Help Center – LTS Releases</a>
+  and <a href="https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n13qu07i3rkzwrn1s230ex2rppko.htm" target="_blank">Stable Releases</a>.
+</footer>
+
+<script>
+// ─── UTILITY: sort key for any version string ─────────────────────────────────
+// Converts "2025.09 (September 2025)" → sort key like "2025.09.0"
+// For stable: "2025.09" → 202509.0, for LTS same.
+// Added .0 vs .5 to interleave: LTS 2025.09 (Nov) > Stable 2025.09 (Sep)
+// Sort key = YYYY * 10000 + MM * 10 + (type: LTS=5, Stable=0)
+// But we need month from label. Let's parse the version id instead.
+function sortKey(r) {
+  // r.id e.g. "2025.09" => [2025, 9]
+  const parts = r.id.replace(/[a-zA-Z]/g,'').split('.');
+  const year  = parseInt(parts[0]) || 0;
+  const major = parseInt(parts[1]) || 0;
+  const minor = parseInt(parts[2]) || 0;
+  // LTS add 0.5 bonus to same version to put it after the same stable month
+  const typeBonus = r.type === 'lts' ? 0.5 : 0;
+  return year * 1000 + major + minor * 0.01 + typeBonus;
+}
+
+// ─── LTS RELEASES ─────────────────────────────────────────────────────────────
+const ltsReleases = [
+  {
+    id: "2020.1", type: "lts",
+    label: "LTS 2020.1",
+    labelFull: "LTS 2020.1 (November 2020)",
+    month: "November 2020",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1uq0ytg5sgemjn1vt6sld9ev37m.htm",
+    note: "Based on stable release 2020.0.6; includes features from stable releases 2020.0.1 through 2020.0.6.",
+    items: [
+      { cat: "new", title: "Report Review Pane", body: "A new Report Review pane enables you to analyze a report and identify issues with performance and accessibility." },
+      { cat: "new", title: "New IFrame Sandbox Configuration Property", body: "A new IFrame Sandbox Attribute Value configuration property specifies the value of the sandbox attribute for inline frames (iframes) in SAS Visual Analytics reports." },
+      { cat: "enhancement", title: "Edit calculated expression for geography data items", body: "You can edit the calculated expression for geography data items that are based on a calculated item." },
+      { cat: "enhancement", title: "Synchronize time zone settings", body: "Administrators can now synchronize the time zone settings for reports in SAS Visual Analytics and the time zone settings in SAS Cloud Analytic Services (CAS)." },
+      { cat: "enhancement", title: "New URI for Microsoft Excel export", body: "A new URI is available for exporting objects to Microsoft Excel." },
+      { cat: "enhancement", title: "Automated explanation groups hidden by default", body: "Groups are no longer calculated and displayed by default. Select the Show high and low groups option to calculate them." },
+      { cat: "enhancement", title: "Copy Link window settings persist", body: "Your settings in the Copy Link window now persist for the next time you copy a link to an object or to a report." },
+      { cat: "enhancement", title: "Copy link to hidden page objects", body: "You can now copy a link to an object on a hidden page or copy a link to a hidden page." },
+      { cat: "enhancement", title: "Cell visualizations (formerly cell graphs)", body: "Cell graphs in crosstabs and list tables are now known as cell visualizations." },
+      { cat: "enhancement", title: "Improved application performance", body: "Overall application performance has been improved." },
+      { cat: "breaking", title: "Cannot import from Facebook, Google Analytics, Google Drive, Twitter, or YouTube", body: "You can no longer import content from Facebook, Google Analytics, Google Drive, Twitter, or YouTube on the Import tab. This is due to API access changes by those companies." },
+      { cat: "breaking", title: "Stress centrality metric removed from network analysis", body: "The stress centrality metric for network analysis objects is no longer available. When promoting reports, stress centrality is changed to betweenness centrality." },
+    ]
+  },
+  {
+    id: "2021.1", type: "lts",
+    label: "LTS 2021.1",
+    labelFull: "LTS 2021.1 (May 2021)",
+    month: "May 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0inasrahy7vwkn1269nd92dp1r6.htm",
+    note: "Based on stable release 2020.1.4; includes features from stable releases 2020.1.1 through 2020.1.4.",
+    items: [
+      { cat: "new", title: "Export Table Data to Microsoft Excel Workbooks", body: "You can now export crosstab and list table data with its structure preserved to a Microsoft Excel workbook." },
+      { cat: "new", title: "Import Report Pages", body: "You can now import a page from another report into your current report." },
+      { cat: "new", title: "Hidden Page Type", body: "A new Hidden page type enables you to hide a draft or incomplete page from users who are viewing the report." },
+      { cat: "new", title: "Custom Page Templates", body: "You can now create custom page templates to ensure consistency across reports. Templates can include data-related items, a report theme, or both." },
+      { cat: "new", title: "URL Parameters by Label Name", body: "When specifying report parameter values in a URL, you can now use the label of the parameter data item rather than its internal name." },
+      { cat: "enhancement", title: "Geography items — predefined role for ISO codes", body: "Geography items have a predefined role for three-letter ISO codes." },
+      { cat: "enhancement", title: "Expanded language support for analytical objects", body: "Automated explanation and prediction objects now support Japanese, Simplified Chinese, Traditional Chinese, Korean, Thai, French, German, Italian, Polish, Spanish, Danish, Dutch, Norwegian, and Swedish." },
+      { cat: "enhancement", title: "Selective totals/subtotals in crosstabs and list tables", body: "Both designers and viewers can now toggle totals and subtotals for individual category and measure data items." },
+      { cat: "enhancement", title: "Scatter plot — Automatic Marker size", body: "The scatter plot has a new Automatic setting for Marker size, making dense scatter plots easier to read." },
+      { cat: "breaking", title: "Terminology: 'quick calculation' replaces 'derived item'", body: "The term quick calculation replaces derived item for data items created via the New calculation pop-up menu in the Data pane." },
+    ]
+  },
+  {
+    id: "2021.2", type: "lts",
+    label: "LTS 2021.2",
+    labelFull: "LTS 2021.2 (November 2021)",
+    month: "November 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0bbqgjw39hf17n1r6wrh9tuinhl.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "Progressive Web App (PWA) Support", body: "SAS Visual Analytics can now be installed as a Progressive Web App (PWA), enabling use as a desktop app." },
+      { cat: "new", title: "Export SAS Report Packages", body: "Export a report and a snapshot of data/query results as a SAS report package." },
+      { cat: "new", title: "Outlier Insights Window", body: "A new Insights window identifies possible outlier values in data for objects in your report." },
+      { cat: "new", title: "New Geographic Mapping Objects", body: "Four new geo objects: Geo bubble, Geo cluster, Geo line, Geo line-coordinate." },
+      { cat: "new", title: "Automatic Value Grouping for Custom Categories", body: "When creating a custom category based on a measure, click Generate groups to automatically create value intervals." },
+      { cat: "enhancement", title: "Text labels for measure-based display rules", body: "You can assign a text label to measure-based display rules. Labels appear in data tips and the Display Rules pane." },
+      { cat: "enhancement", title: "Logarithmic scale option", body: "New Logarithmic scale option for scatter plots, time series plots, line charts, forecasting objects, and numeric series plots." },
+      { cat: "enhancement", title: "Calculated item expression preview in Data pane", body: "The Data pane now shows a read-only preview of the expression for calculated items." },
+      { cat: "enhancement", title: "Abbreviated numeric values — expanded object support", body: "New Abbreviate numeric values option added for bar chart, butterfly chart, line chart, pie chart, time series plot, and more." },
+      { cat: "breaking", title: "SAS Visual Analytics App for Windows no longer supports SAS Viya 4", body: "Windows mobile device users must use the Progressive Web App (PWA) instead." },
+    ]
+  },
+  {
+    id: "2022.1", type: "lts",
+    label: "LTS 2022.1",
+    labelFull: "LTS 2022.1 (May 2022)",
+    month: "May 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1at9bbfelp3oqn144cw0up48sj0.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "Geo Pie Object", body: "A new geo pie object displays data as pie charts on a geographic map, showing the distribution of category values for each location or region." },
+      { cat: "new", title: "Enhanced Outliers Insight", body: "The Outliers insight now provides a detailed outlier analysis for each affected object, including an impact assessment quantifying the effect of outlier values." },
+      { cat: "new", title: "Recommended Reports in the Home Pane", body: "Select Recommended in the home pane to see a list of reports recommended based on other users' recent activity." },
+      { cat: "new", title: "SAS Content SDK", body: "A new SAS Content SDK enables you to browse SAS content inside a custom web page or web application." },
+      { cat: "enhancement", title: "Decision tree histogram nodes", body: "Decision tree objects now display a histogram in each node when the response contains continuous data." },
+      { cat: "enhancement", title: "Report insights available when viewing", body: "Report insights are now available when viewing reports. Report authors can control availability using the new Allow insights report option." },
+      { cat: "breaking", title: "Application theme changes", body: "The Inspire theme has been removed. Theme renames: Illuminate → Light, Ignite → Dark." },
+    ]
+  },
+  {
+    id: "2022.09", type: "lts",
+    label: "LTS 2022.09",
+    labelFull: "LTS 2022.09 (November 2022)",
+    month: "November 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1l7eo6fg1z2npn1dg638ilwqkdj.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "Promote Custom Graph Templates from SAS VA 7.5/7.51", body: "You can now promote custom graph templates created in SAS Visual Analytics 7.5 and 7.51 to the 2022.1.3 release." },
+      { cat: "new", title: "SAS Viya SDK for JavaScript (Combined SDK)", body: "The SAS Visual Analytics SDK and the SAS Content SDK are now combined into the SAS Viya SDK for JavaScript." },
+      { cat: "enhancement", title: "Parallel coordinates plot as action source", body: "A parallel coordinates plot can now be the source of an action." },
+      { cat: "enhancement", title: "Export SAS Report Packages — percent-of-total and context-sensitive calculations", body: "Hierarchies with percent-of-total and context-sensitive calculations are now supported for exported report packages." },
+      { cat: "deprecation", title: "Rapid Growth option for Decision Tree (deprecated)", body: "The 'Rapid growth' option for decision tree objects is deprecated. You cannot select it for new decision trees." },
+    ]
+  },
+  {
+    id: "2023.03", type: "lts",
+    label: "LTS 2023.03",
+    labelFull: "LTS 2023.03 (May 2023)",
+    month: "May 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0dh1mo1vj6s7nn1ipxxww25sf73.htm",
+    note: "",
+    items: [
+      { cat: "enhancement", title: "Export SAS Report Packages — hierarchies with ranks", body: "Hierarchies with ranks are now supported for exported report packages." },
+      { cat: "enhancement", title: "New help icon on application bar", body: "A new help icon on the application bar provides direct access to the Help Center." },
+      { cat: "enhancement", title: "Updated Objects pane headings", body: "Headings in the Objects pane have been revised. Modeling objects are now listed under the Statistics and Machine Learning headings." },
+      { cat: "enhancement", title: "Updated Settings Window — Modeling heading", body: "A new Modeling heading has replaced the Visual Statistics heading in the Settings window." },
+    ]
+  },
+  {
+    id: "2023.10", type: "lts",
+    label: "LTS 2023.10",
+    labelFull: "LTS 2023.10 (November 2023)",
+    month: "November 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1e5eve74c4j1fn161xpa51bgs6e.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "Improved Performance", body: "SAS Visual Analytics now loads faster and displays reports more quickly than previous versions." },
+      { cat: "new", title: "Updated and Improved Home Page", body: "The home page is now full screen with improved performance, new report search, restore previous sessions, improved folder management, and settings access." },
+      { cat: "new", title: "Updated Geographic Pin Management UI", body: "The user interface for map annotations (pins, areas, routes) has been redesigned to be more intuitive with enhanced capabilities." },
+      { cat: "new", title: "New Expression Editor for Calculated Items and Advanced Filters", body: "A new expression editor supports direct syntax entry with inline help, code completion, a Results pane for previewing output, and comment support." },
+      { cat: "new", title: "Information Privacy Icons in the Data Pane", body: "The Data pane now warns report designers about private, sensitive, or candidate data items. Requires SAS Information Governance license." },
+      { cat: "new", title: "Updated Data Pane", body: "New check boxes for quick multi-item selection. Data pane shows recently used data sources. Direct access to the Import Data window." },
+      { cat: "new", title: "Refreshed Report Canvas", body: "The report canvas has been refreshed. A new Select a template button appears on blank canvases." },
+      { cat: "enhancement", title: "Custom sort limit removed", body: "The limit of 25 items has been removed for custom sorts." },
+      { cat: "enhancement", title: "Data value selection limit removed", body: "The 500-item limit no longer applies when selecting data values." },
+      { cat: "enhancement", title: "Export Data — specify row range", body: "The Export Data window has a new Specify a range of rows check box." },
+      { cat: "breaking", title: "Report summary now based on a text object", body: "The report summary feature is now based on a text object in the report, not Apache Velocity syntax in the Options pane." },
+      { cat: "removal", title: "Actions Diagram removed", body: "The Actions Diagram has been removed from the report toolbar." },
+      { cat: "removal", title: "Legacy gauge no longer creatable", body: "You can no longer create a legacy gauge from the Objects pane." },
+      { cat: "removal", title: "Product tour removed", body: "The product tour has been removed." },
+    ]
+  },
+  {
+    id: "2024.03", type: "lts",
+    label: "LTS 2024.03",
+    labelFull: "LTS 2024.03 (May 2024)",
+    month: "May 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1r820ryrli5vbn1w0adrq46zlmn.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "Distribute Reports to Microsoft Teams Channels", body: "You can now distribute reports to Microsoft Teams channels. The report PDF is saved to the channel's Files tab or to the user chat." },
+      { cat: "new", title: "View Source Tables for Data Sources", body: "The new View Source Table window enables authorized users to view the CAS source tables for data sources." },
+      { cat: "enhancement", title: "Expression editor — code reformatting", body: "The expression editor now supports code reformatting for greater readability when editing calculated items and advanced filters." },
+      { cat: "enhancement", title: "Expression editor — function details side pane", body: "A new side pane shows details for functions and operators, allowing you to specify function/operator properties directly." },
+      { cat: "enhancement", title: "Expression editor — edit subexpressions", body: "In the expression editor, you can click to edit a subexpression for an operator or function." },
+      { cat: "enhancement", title: "Updated geographic map values", body: "'Turkey' is now 'Türkiye'. 'Swaziland' is now 'Eswatini'. Updated subdivisions for multiple African countries and Bulgaria. American Samoa subdivisions now available." },
+      { cat: "enhancement", title: "Decision tree — Abbreviate numeric values option", body: "Decision tree objects have a new Abbreviate numeric values option for large number values." },
+      { cat: "enhancement", title: "Accessibility — Make truncated headings focusable", body: "A new global setting enables access to truncated headings in the SAS Visual Analytics UI." },
+      { cat: "enhancement", title: "Network analysis — natural language explanation", body: "Network analysis objects now provide a natural language explanation of the network on the Summary tab." },
+      { cat: "enhancement", title: "Automated explanation — enhanced Anomalies tab", body: "The Anomalies tab contains additional details about extreme values when a category is assigned to the Response role." },
+      { cat: "breaking", title: "Date/datetime formatting changed for English locales", body: "Some date and datetime values are displayed with different formatting. For example, 15JAN2024 now displays as January 15, 2024." },
+    ]
+  },
+  {
+    id: "2024.09", type: "lts",
+    label: "LTS 2024.09",
+    labelFull: "LTS 2024.09 (November 2024)",
+    month: "November 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1a11c4ua9m5v5n1mf9lrwy2syxv.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "Expression-Based Parameters", body: "You can now specify an expression to set the value of a parameter. Expression-based parameters are evaluated for the entire data source, making them constant." },
+      { cat: "new", title: "New Editing Capabilities for Source Tables", body: "Authorized users can now edit CAS source tables when viewing reports: apply filters, add/delete columns, edit individual values, add/delete rows." },
+      { cat: "new", title: "Range slider parameters", body: "Parameters can now be used with range slider objects. Start and end values are available for use in filters and calculations." },
+      { cat: "enhancement", title: "Parameter changes: links replace role assignments", body: "Parameter values are now associated with controls using parameter links in the Actions pane instead of the Roles pane." },
+      { cat: "enhancement", title: "Control objects — Initial value options", body: "Control objects have a new Initial value option specifying the default selection when a user opens the report or restores the default report state." },
+      { cat: "enhancement", title: "Text topics object — new heading and layout options", body: "A new heading displays the number of documents with quick access to options. New options for customizing layout and contents." },
+      { cat: "enhancement", title: "Add multiple data sources at one time", body: "You can now add multiple data sources to a report simultaneously in the Choose Data window." },
+      { cat: "enhancement", title: "UI refresh", body: "The user interface has been refreshed with updated colors, icons, and buttons." },
+      { cat: "enhancement", title: "Geo maps — placeholder regions option", body: "For geo region maps, a new option displays placeholder regions for regions not represented in the data." },
+      { cat: "breaking", title: "Data tip options moved to Style heading", body: "The Data tip style and Data tip background options are now under the Style heading in the Options pane." },
+      { cat: "breaking", title: "New icon for aggregated measures", body: "There is a new icon for aggregated measures (replacing the previous icon)." },
+      { cat: "removal", title: "Deprecated decision tree options removed", body: "The 'Bin response variable' and 'Rapid growth' deprecated options are now fully removed from existing reports when promoted to this release." },
+    ]
+  },
+  {
+    id: "2025.03", type: "lts",
+    label: "LTS 2025.03",
+    labelFull: "LTS 2025.03 (May 2025)",
+    month: "May 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0no5ts6bexrufn16c2ts578mp19.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "New Welcome to SAS Viya Page", body: "A new Welcome to SAS Viya page provides access to demos, SAS Viya platform application information, and global settings. Appears at sign-in by default." },
+      { cat: "new", title: "New Options for Report Data Privacy", body: "New report options restrict users from downloading data, exporting Excel worksheets/images/report packages, or printing a PDF. Can be always disabled or only when private data is present." },
+      { cat: "new", title: "Support for Viewing and Editing Source Tables When Viewing Reports", body: "You can now view and edit source tables when viewing a report (previously only when editing). Authorization required." },
+      { cat: "new", title: "New Inline Text Editing", body: "Edit text and titles directly on the canvas: double-click to enter inline edit mode with formatting toolbar. Enter '{' to insert dynamic values." },
+      { cat: "enhancement", title: "Enhanced Report Parameters — expression and rank support", body: "You can now use an expression to set the value of character-based parameters. You can use ranks in parameter expressions to subset the evaluation scope." },
+      { cat: "enhancement", title: "Enhanced Parallel Coordinates Plot", body: "Color-mapped display rules are now supported for categorical data items. Fill, Gradient, Missing, Data tip style, and Data tip background options now available under Style." },
+      { cat: "enhancement", title: "Revised Copy Link / Copy Embeddable Markup workflow", body: "Separate menu options now exist for copying links and copying embeddable markup for reports, pages, and objects." },
+      { cat: "enhancement", title: "Slider controls — Missing values option", body: "Slider controls have a new Missing values check box option. Users can toggle including missing values in filters." },
+      { cat: "breaking", title: "Root URL now routes to /SASLanding/", body: "The root URL for the SAS Viya platform now routes to /SASLanding/ by default. Previously routed to /SASDrive/." },
+      { cat: "deprecation", title: "SAS Drive deprecated (disabled by default)", body: "SAS Drive is deprecated and disabled by default starting in the 2024.12 release. Administrators can re-enable until official retirement in the 2026.04 release." },
+    ]
+  },
+  {
+    id: "2025.09", type: "lts",
+    label: "LTS 2025.09",
+    labelFull: "LTS 2025.09 (November 2025)",
+    month: "November 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0rg06e4awqp3en1xedegvnguhie.htm",
+    note: "",
+    items: [
+      { cat: "new", title: "New SAS Visual Analytics API", body: "A new developer API enables application developers to perform basic report tasks: creating and editing reports, exporting reports as PDF files, exporting report packages, and exporting data from a report." },
+      { cat: "new", title: "Limit the Visibility of a Report Page", body: "You can now choose whether a report page is available to all users or to one or more individual users. Users not on the members list cannot see the page." },
+      { cat: "new", title: "New Report-Level Option to Disable the Report State", body: "A new Disable persistence of report state option ensures the report always opens in the same state the designer saved it, for all users." },
+      { cat: "new", title: "Expanded Graph Options (Preview)", body: "Objects now have graph options previously only available in SAS Graph Builder: bar charts, butterfly chart, dot plot, dual axis charts, line charts, needle plot, numeric series plot, pie charts, schedule chart, step plot, targeted bar chart, treemap, vector plot, waterfall chart. Note: Preview feature." },
+      { cat: "enhancement", title: "New Options for Slider Controls", body: "New Range minimum and Range maximum options replace the Set fixed range option. You can assign parameters to these options to dynamically set the slider range." },
+      { cat: "enhancement", title: "Additional way to access Report Properties", body: "You can now access report properties via the report toolbar menu → About this report." },
+      { cat: "enhancement", title: "Refreshed SAS Viya Themes", body: "Themes have been refreshed with: improved focus indicator visibility, an updated Dark theme, an updated graph palette with new default colors, an updated High Contrast theme, redesigned UI elements (buttons, input fields, tiles), and a new typeface with improved legibility." },
+    ]
+  },
+];
+
+// ─── STABLE RELEASES ──────────────────────────────────────────────────────────
+const stableReleases = [
+  {
+    id: "2020.1.1", type: "stable",
+    label: "Stable 2020.1.1",
+    labelFull: "Stable 2020.1.1 (December 2020)",
+    month: "December 2020",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1sa9y02ntue8on11ilv12olyolh.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.1 bundle)", body: "This release was included in LTS 2021.1. Refer to LTS 2021.1 release notes for full details." }]
+  },
+  {
+    id: "2020.1.2", type: "stable",
+    label: "Stable 2020.1.2",
+    labelFull: "Stable 2020.1.2 (January 2021)",
+    month: "January 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0aajnd23ykj2qn1nq8yl132z1ek.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.1 bundle)", body: "This release was included in LTS 2021.1. Refer to LTS 2021.1 release notes for full details." }]
+  },
+  {
+    id: "2020.1.3", type: "stable",
+    label: "Stable 2020.1.3",
+    labelFull: "Stable 2020.1.3 (February 2021)",
+    month: "February 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0ggfu8jelw5esn134fwupndjm1i.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.1 bundle)", body: "This release was included in LTS 2021.1. Refer to LTS 2021.1 release notes for full details." }]
+  },
+  {
+    id: "2020.1.4", type: "stable",
+    label: "Stable 2020.1.4",
+    labelFull: "Stable 2020.1.4 (March 2021)",
+    month: "March 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0i5m7ak21eyk4n1gkhjtdo0us32.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.1 bundle)", body: "This release was included in LTS 2021.1. Refer to LTS 2021.1 release notes for full details." }]
+  },
+  {
+    id: "2020.1.5", type: "stable",
+    label: "Stable 2020.1.5",
+    labelFull: "Stable 2020.1.5 (April 2021)",
+    month: "April 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0m7pkbnv19v09n1sazgnamqk6qv.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.1 bundle)", body: "This release was included in LTS 2021.1. Refer to LTS 2021.1 release notes for full details." }]
+  },
+  {
+    id: "2021.1.1", type: "stable",
+    label: "Stable 2021.1.1",
+    labelFull: "Stable 2021.1.1 (May 2021)",
+    month: "May 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0zakyet445gqun17994jfuvd60e.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.2 bundle)", body: "This release was included in LTS 2021.2. Refer to LTS 2021.2 release notes for full details." }]
+  },
+  {
+    id: "2021.1.2", type: "stable",
+    label: "Stable 2021.1.2",
+    labelFull: "Stable 2021.1.2 (June 2021)",
+    month: "June 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1xewrdjizkp4on1top87nl8c8x7.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.2 bundle)", body: "This release was included in LTS 2021.2. Refer to LTS 2021.2 release notes for full details." }]
+  },
+  {
+    id: "2021.1.3", type: "stable",
+    label: "Stable 2021.1.3",
+    labelFull: "Stable 2021.1.3 (July 2021)",
+    month: "July 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n18l2c0p9dbkmfn1jj6e40qull0o.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.2 bundle)", body: "This release was included in LTS 2021.2. Refer to LTS 2021.2 release notes for full details." }]
+  },
+  {
+    id: "2021.1.4", type: "stable",
+    label: "Stable 2021.1.4",
+    labelFull: "Stable 2021.1.4 (August 2021)",
+    month: "August 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1ilwtirdyp1uvn1j7wpxzt9jch0.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.2 bundle)", body: "This release was included in LTS 2021.2. Refer to LTS 2021.2 release notes for full details." }]
+  },
+  {
+    id: "2021.1.5", type: "stable",
+    label: "Stable 2021.1.5",
+    labelFull: "Stable 2021.1.5 (September 2021)",
+    month: "September 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0idxbh9nprcz1n1sdiahdmevcqu.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.2 bundle)", body: "This release was included in LTS 2021.2. Refer to LTS 2021.2 release notes for full details." }]
+  },
+  {
+    id: "2021.1.6", type: "stable",
+    label: "Stable 2021.1.6",
+    labelFull: "Stable 2021.1.6 (October 2021)",
+    month: "October 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1wx4sn02xst80n12rjxsqpn0407.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2021.2 bundle)", body: "This release was included in LTS 2021.2. Refer to LTS 2021.2 release notes for full details." }]
+  },
+  {
+    id: "2021.2.1", type: "stable",
+    label: "Stable 2021.2.1",
+    labelFull: "Stable 2021.2.1 (November 2021)",
+    month: "November 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n06k709vqcsiuin1lgqeewu2sq6s.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.1 bundle)", body: "This release was included in LTS 2022.1. Refer to LTS 2022.1 release notes for full details." }]
+  },
+  {
+    id: "2021.2.2", type: "stable",
+    label: "Stable 2021.2.2",
+    labelFull: "Stable 2021.2.2 (December 2021)",
+    month: "December 2021",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0wvf7h7k2u8odn1pargfjnc04hu.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.1 bundle)", body: "This release was included in LTS 2022.1. Refer to LTS 2022.1 release notes for full details." }]
+  },
+  {
+    id: "2021.2.3", type: "stable",
+    label: "Stable 2021.2.3",
+    labelFull: "Stable 2021.2.3 (January 2022)",
+    month: "January 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n05s2avvrhtki2n1oo7s23yt5xlr.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.1 bundle)", body: "This release was included in LTS 2022.1. Refer to LTS 2022.1 release notes for full details." }]
+  },
+  {
+    id: "2021.2.4", type: "stable",
+    label: "Stable 2021.2.4",
+    labelFull: "Stable 2021.2.4 (February 2022)",
+    month: "February 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0w51citp6eaoxn1821egt2yrp8s.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.1 bundle)", body: "This release was included in LTS 2022.1. Refer to LTS 2022.1 release notes for full details." }]
+  },
+  {
+    id: "2021.2.5", type: "stable",
+    label: "Stable 2021.2.5",
+    labelFull: "Stable 2021.2.5 (March 2022)",
+    month: "March 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p17xtk8weofrb6n15agsrnhwfqyp.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.1 bundle)", body: "This release was included in LTS 2022.1. Refer to LTS 2022.1 release notes for full details." }]
+  },
+  {
+    id: "2021.2.6", type: "stable",
+    label: "Stable 2021.2.6",
+    labelFull: "Stable 2021.2.6 (April 2022)",
+    month: "April 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0bq90rlos7yptn1d9vzszt3g7cy.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.1 bundle)", body: "This release was included in LTS 2022.1. Refer to LTS 2022.1 release notes for full details." }]
+  },
+  {
+    id: "2022.1.3", type: "stable",
+    label: "Stable 2022.1.3",
+    labelFull: "Stable 2022.1.3 (July 2022)",
+    month: "July 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n15dlu4tvfaq2kn1a654ys2rf8bn.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.09 bundle)", body: "This release was included in LTS 2022.09. Refer to LTS 2022.09 release notes for full details." }]
+  },
+  {
+    id: "2022.1.4", type: "stable",
+    label: "Stable 2022.1.4",
+    labelFull: "Stable 2022.1.4 (August 2022)",
+    month: "August 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1v9yimmi1knv3n1gjxtm2xp7o64.htm",
+    items: [{ cat: "enhancement", title: "(Part of LTS 2022.09 bundle)", body: "This release was included in LTS 2022.09. Refer to LTS 2022.09 release notes for full details." }]
+  },
+  {
+    id: "2022.09", type: "stable",
+    label: "Stable 2022.09",
+    labelFull: "Stable 2022.09 (September 2022)",
+    month: "September 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1n12opxk4szzln1r1d5vr2f440m.htm",
+    items: [
+      { cat: "deprecation", title: "Deprecation of the Rapid Growth Option for Decision Tree", body: "The 'Rapid growth' option for the decision tree object has been deprecated. You cannot select it for new decision trees. Existing trees are currently unchanged." },
+    ]
+  },
+  {
+    id: "2022.10", type: "stable",
+    label: "Stable 2022.10",
+    labelFull: "Stable 2022.10 (October 2022)",
+    month: "October 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0g4ktgzmiie14n1hdmjid34grmv.htm",
+    items: [
+      { cat: "change", title: "Changes to Configuration Properties", body: "The SAS Viya platform now uses Redis to provide a distributed cache technology. The packageResultFileTimeInCacheSeconds configuration property has replaced packageResultFileTimeToIdleSeconds. The tempCacheTimeInCacheSeconds configuration property has replaced tempCacheTimeToIdleSeconds." },
+    ]
+  },
+  {
+    id: "2022.11", type: "stable",
+    label: "Stable 2022.11",
+    labelFull: "Stable 2022.11 (November 2022)",
+    month: "November 2022",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0jykjnf9al281n1460gwfwsnqez.htm",
+    items: [
+      { cat: "enhancement", title: "Updated Values for Geographical Maps", body: "The country name for Micronesia is changed to 'Federated States of Micronesia'. Country subdivisions for Slovakia, Kenya, and Ukraine are updated. Country subdivision names for Serbia now support localized names in Cyrillic script." },
+      { cat: "enhancement", title: "Enhanced Support for Exporting SAS Report Packages", body: "Multiple-selection list controls are now supported for exported report packages." },
+    ]
+  },
+  {
+    id: "2023.01", type: "stable",
+    label: "Stable 2023.01",
+    labelFull: "Stable 2023.01 (January 2023)",
+    month: "January 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1tq97nsdlez24n1nwgjnxagarg1.htm",
+    items: [
+      { cat: "enhancement", title: "Updated Objects Pane", body: "The headings in the Objects pane have been revised. The modeling objects are now listed under the Statistics and Machine Learning headings." },
+      { cat: "enhancement", title: "Updated Settings Window", body: "A new Modeling heading has replaced the Visual Statistics heading in the Settings window. The available settings did not change." },
+      { cat: "enhancement", title: "Enhanced Support for Exporting SAS Report Packages", body: "Hierarchies with ranks are now supported for exported report packages." },
+    ]
+  },
+  {
+    id: "2023.02", type: "stable",
+    label: "Stable 2023.02",
+    labelFull: "Stable 2023.02 (February 2023)",
+    month: "February 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p10kkxsw4mqilyn1oagqkw1zn9p3.htm",
+    items: [
+      { cat: "enhancement", title: "Updated Application Bar", body: "You can use the new help icon on the application bar to access the Help Center. In previous releases, you had to click the user button to access the Help Center menu item." },
+    ]
+  },
+  {
+    id: "2023.06", type: "stable",
+    label: "Stable 2023.06",
+    labelFull: "Stable 2023.06 (June 2023)",
+    month: "June 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p10p1nxjmrdq2xn16ulk97lanlpz.htm",
+    items: [
+      { cat: "new", title: "Improved Performance", body: "SAS Visual Analytics now loads faster and displays reports more quickly than previous versions of the software." },
+      { cat: "new", title: "Updated and Improved Home Page", body: "The home page has been enlarged to a full screen with more features: performance improvements, new search, restore sessions, copy/paste reports, move to recycle bin." },
+      { cat: "new", title: "Updated Geographic Pin Management UI", body: "The user interface for map annotations (pins, areas, routes) in geographic map objects is redesigned to be more intuitive with enhanced capabilities." },
+      { cat: "new", title: "New Expression Editor for Calculated Items and Filters", body: "A new expression editor interface enables you to build calculated items, aggregated measures, and advanced filters with inline help and code completion." },
+      { cat: "new", title: "Updated Data Pane", body: "New check boxes for quick multi-item selection. Data pane displays recently used data sources. Direct access to the Import Data window." },
+      { cat: "new", title: "Refreshed Report Canvas", body: "The report canvas has been refreshed. When a blank canvas is displayed, there is a new Select a template button." },
+      { cat: "enhancement", title: "Esri single sign-on for administrators", body: "Administrators can configure SSO authorization for Esri services, removing the need for users to log in separately to Esri ArcGIS Online/Enterprise." },
+      { cat: "enhancement", title: "Forecasting — updated Forecast Summary and What-If UI", body: "The Forecast Summary tab contains additional information. The What-If analysis UI has been updated with a natural language explanation button." },
+      { cat: "enhancement", title: "Custom sort limit removed (was 25)", body: "The limit of 25 items has been removed for custom sorts." },
+      { cat: "enhancement", title: "Data value selection limit removed (was 500)", body: "The 500-item limit no longer applies when selecting data values." },
+      { cat: "breaking", title: "Report summary now based on a text object", body: "The report summary feature is now based on a text object in the report. Previously, text was based on Apache Velocity syntax entered in the Options pane." },
+      { cat: "removal", title: "Actions Diagram removed", body: "The Actions Diagram has been removed. It is no longer available on the report toolbar." },
+      { cat: "removal", title: "Home page no longer supports 'start with data'", body: "The home page no longer provides the option to start with data." },
+      { cat: "removal", title: "Page templates no longer shown on blank canvas", body: "Page templates are now accessed via the Select a template button, not displayed at the bottom of the blank canvas." },
+      { cat: "removal", title: "Legacy gauge no longer creatable", body: "In the Objects pane, you can no longer create a legacy gauge." },
+      { cat: "removal", title: "Product tour removed", body: "The product tour has been removed." },
+    ]
+  },
+  {
+    id: "2023.08", type: "stable",
+    label: "Stable 2023.08",
+    labelFull: "Stable 2023.08 (August 2023)",
+    month: "August 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p00phmym06j60ln1bnqlyzzocqs8.htm",
+    items: [
+      { cat: "enhancement", title: "Enhanced Expression Editor — comment support", body: "You can place comments in your expression using /* comment */ or double slash (//) to comment out code on the current line. When you insert the AggregateCells function, a pop-up window appears." },
+      { cat: "enhancement", title: "Thumbnail object option", body: "The new Thumbnail object option for reports enables you to select the object that is displayed as the report thumbnail." },
+      { cat: "enhancement", title: "Access settings while viewing home page", body: "You can now access SAS Visual Analytics settings while you are viewing the home page." },
+    ]
+  },
+  {
+    id: "2023.09", type: "stable",
+    label: "Stable 2023.09",
+    labelFull: "Stable 2023.09 (September 2023)",
+    month: "September 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0oq27fboxrl5qn1t56e0xscvwxx.htm",
+    items: [
+      { cat: "enhancement", title: "Enhanced Expression Editor — new filter and AggregateTable support", body: "The expression editor has been enhanced: the New parameter button creates new parameters, AggregateTable function has a pop-up window, and you can filter the lists of operators, functions, and data items." },
+      { cat: "enhancement", title: "Two new OpenStreetMap background maps", body: "Light (gray-scale, default for Marine/Aqua/Opal themes) and Dark (default for Midnight theme) map backgrounds are now available for geographic maps." },
+      { cat: "enhancement", title: "New Open URL option", body: "A new Open URL option enables you to verify a URL that you have entered for the source of an image, data-driven content object, web content object, geographic data provider, or object link." },
+      { cat: "enhancement", title: "Export Data — specify row range", body: "The Export Data window has a new Specify a range of rows check box to enter a range of rows of data that you want to export from an object." },
+    ]
+  },
+  {
+    id: "2023.10", type: "stable",
+    label: "Stable 2023.10",
+    labelFull: "Stable 2023.10 (October 2023)",
+    month: "October 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1mx1w7ytjsku1n1cmlgsnwl6mn6.htm",
+    items: [
+      { cat: "new", title: "New Information Privacy Icons in the Data Pane", body: "The Data pane warns report designers about private, sensitive, or candidate data items with icons and tooltips. Note: Requires SAS Information Governance license." },
+      { cat: "enhancement", title: "Expression editor — Results pane preview", body: "The expression editor for calculated items and advanced filters has a new Results pane in which you can preview the results of your expression." },
+      { cat: "enhancement", title: "Path analysis natural language explanation", body: "The path analysis object now provides a natural language explanation in the details table." },
+      { cat: "enhancement", title: "Open window lists recent reports", body: "The Open window now lists your recent reports." },
+      { cat: "enhancement", title: "Recycle bin — permanent delete", body: "You can permanently delete items from the recycle bin on the home page." },
+    ]
+  },
+  {
+    id: "2023.11", type: "stable",
+    label: "Stable 2023.11",
+    labelFull: "Stable 2023.11 (November 2023)",
+    month: "November 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0iao091hvdh2bn1ia69jmwok5tm.htm",
+    items: [
+      { cat: "new", title: "View the Source Tables for Data Sources", body: "The new View Source Table window enables authorized users to view the SAS Cloud Analytic Services (CAS) source tables for data sources." },
+      { cat: "enhancement", title: "Decision tree — Abbreviate numeric values", body: "Decision tree objects have a new Abbreviate numeric values option that you can use to abbreviate large number values." },
+      { cat: "enhancement", title: "Accessibility — Make truncated headings focusable", body: "A new Make truncated headings focusable setting for accessibility enables access to truncated headings in the SAS Visual Analytics user interface." },
+      { cat: "enhancement", title: "RelativePeriod() — date parameter for ToDate scope", body: "For periodic functions such as RelativePeriod(), you can use a date parameter to specify the date for the ToDate scope." },
+      { cat: "breaking", title: "Date/datetime formatting changed for English locales (Critical Change)", body: "For English locales, some date and datetime values are displayed with different formatting. For example, the value 15JAN2024 now displays as January 15, 2024." },
+    ]
+  },
+  {
+    id: "2023.12", type: "stable",
+    label: "Stable 2023.12",
+    labelFull: "Stable 2023.12 (December 2023)",
+    month: "December 2023",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0vw84k6o7z9tzn1x3tm8u3jwt3g.htm",
+    items: [
+      { cat: "new", title: "Distribute Reports to Microsoft Teams Channels", body: "You can now distribute reports to Microsoft Teams channels. When you distribute a report, the PDF is saved on the channel's Files tab or is saved to the user chat." },
+      { cat: "enhancement", title: "Network analysis — natural language explanation", body: "Network analysis objects now provide a natural language explanation of the network on the Summary tab of the details table." },
+      { cat: "enhancement", title: "Automated explanation — Enhanced Anomalies tab", body: "The Anomalies tab in the details table contains additional details about extreme values when a category is assigned to the Response role." },
+    ]
+  },
+  {
+    id: "2024.01", type: "stable",
+    label: "Stable 2024.01",
+    labelFull: "Stable 2024.01 (January 2024)",
+    month: "January 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n15ytv5inokhuxn1lpxy0al9hf03.htm",
+    items: [
+      { cat: "enhancement", title: "Enhanced Expression Editor — code reformatting", body: "The expression editor for calculated items and advanced filters enables you to reformat your code for greater readability." },
+      { cat: "enhancement", title: "Updated Values for Geographic Maps", body: "Turkey → 'Türkiye'. Swaziland → 'Eswatini'. Country subdivisions updated for multiple African countries, Bulgaria, and American Samoa." },
+      { cat: "enhancement", title: "Automated explanation — forecast aggregation improvements", body: "For automated explanation objects, forecasts use the aggregation of the response measure and the format of the date item in the Time role. Forecasts now reference the most recent date value." },
+    ]
+  },
+  {
+    id: "2024.02", type: "stable",
+    label: "Stable 2024.02",
+    labelFull: "Stable 2024.02 (February 2024)",
+    month: "February 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n06dk85whhji1sn16w80vuqlkhti.htm",
+    items: [
+      { cat: "enhancement", title: "Enhanced Expression Editor — function details side pane", body: "The expression editor has a new side pane that shows details for functions and operators. You can use the side pane to specify the properties for the selected function or operator." },
+      { cat: "enhancement", title: "Image objects — Options pane shows path", body: "For image objects, the Options pane displays the path for images that are stored in SAS Content." },
+    ]
+  },
+  {
+    id: "2024.03", type: "stable",
+    label: "Stable 2024.03",
+    labelFull: "Stable 2024.03 (March 2024)",
+    month: "March 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0ybnzspaizt9wn1fewdoibc2byp.htm",
+    items: [
+      { cat: "enhancement", title: "Expression editor — edit subexpressions", body: "In the expression editor, you can click to edit a subexpression for an operator or function." },
+      { cat: "enhancement", title: "Network objects — link directionality affects communities", body: "For network objects, the directionality of links now affects the calculation of communities." },
+    ]
+  },
+  {
+    id: "2024.04", type: "stable",
+    label: "Stable 2024.04",
+    labelFull: "Stable 2024.04 (April 2024)",
+    month: "April 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p03mpx69ypow4tn1rxfh3mim1hjt.htm",
+    items: [
+      { cat: "enhancement", title: "Prompt container layout options for control objects", body: "For controls inside of a prompt container, layout options are now available to extend the size of the control. Extend width if available (vertical containers) and Extend height if available (horizontal containers)." },
+    ]
+  },
+  {
+    id: "2024.05", type: "stable",
+    label: "Stable 2024.05",
+    labelFull: "Stable 2024.05 (May 2024)",
+    month: "May 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0er3ews3zq3oan1p19txuy3umhl.htm",
+    items: [
+      { cat: "new", title: "Enhanced Report Parameters", body: "Parameters can now be set using an expression. Parameter links replace role assignments in the Roles pane. Numeric and date parameters no longer require specifying min/max values. Parameters can now be used with range slider objects." },
+      { cat: "new", title: "Initial Value Option for Control Objects", body: "Control objects have a new Initial value option. Range sliders have Initial min value and Initial max value. Specifies the default selection when a user opens the report for the first time or restores defaults." },
+      { cat: "removal", title: "Removal of the Deprecated 'Bin Response Variable' Option for Decision Trees", body: "The deprecated Bin response variable option is now removed from any existing reports when you promote them to this release." },
+      { cat: "enhancement", title: "UI refresh", body: "The user interface has been refreshed. For example, some colors, icons, and buttons have been updated." },
+    ]
+  },
+  {
+    id: "2024.06", type: "stable",
+    label: "Stable 2024.06",
+    labelFull: "Stable 2024.06 (June 2024)",
+    month: "June 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1nh8qp8u0tw77n0zk0nm6v1vpdm.htm",
+    items: [
+      { cat: "enhancement", title: "Updated Text Topics Object", body: "A new heading displays the number of documents with quick access to options. New options enable you to customize the layout and the contents of the object (e.g., show only the word cloud, change layout to stacked container)." },
+      { cat: "enhancement", title: "Create and edit path filters when viewing reports", body: "You can now create and edit path filters for path analysis objects when viewing a report if users are able to make data edits in the report." },
+    ]
+  },
+  {
+    id: "2024.07", type: "stable",
+    label: "Stable 2024.07",
+    labelFull: "Stable 2024.07 (July 2024)",
+    month: "July 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n17r0ffs9bj12kn185k73hzgvbn8.htm",
+    items: [
+      { cat: "new", title: "Add Multiple Data Sources at One Time", body: "You can now add multiple data sources to a report at one time in the Choose Data window, which you can open from either the Data pane or the Suggestions pane." },
+      { cat: "enhancement", title: "Updated Report Review Pane", body: "The Report Review pane now displays a warning if your report contains a partition that is not used by any objects." },
+    ]
+  },
+  {
+    id: "2024.08", type: "stable",
+    label: "Stable 2024.08",
+    labelFull: "Stable 2024.08 (August 2024)",
+    month: "August 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0hxu5mikeiy5rn1xkdzksb7fo8i.htm",
+    items: [
+      { cat: "new", title: "New Editing Capabilities for Source Tables", body: "When viewing the source table for a data source, you can now edit the table if authorized. Actions include: applying filters, adding/deleting columns, editing individual data values, adding/deleting rows." },
+      { cat: "enhancement", title: "Enhanced Precision Containers", body: "Selecting a background object temporarily moves it to the front so all contents are visible. Corner brackets appear when hovering over an unselected object to indicate borders." },
+      { cat: "enhancement", title: "Geo maps — placeholder regions option", body: "For geo region maps and geo region-coordinate maps, a new option enables you to display placeholder regions for regions not represented in the data." },
+    ]
+  },
+  {
+    id: "2024.09", type: "stable",
+    label: "Stable 2024.09",
+    labelFull: "Stable 2024.09 (September 2024)",
+    month: "September 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1tk86zu2bnpccn15ay2vb1wnrky.htm",
+    items: [
+      { cat: "enhancement", title: "Text topics — only in-topic documents displayed", body: "In text topics objects, only documents that are part of a topic are displayed. Hiding documents not in the analysis makes text topics more consistent with other analytical objects." },
+      { cat: "breaking", title: "Data tip options moved to Style heading", body: "The Data tip style and Data tip background options are now under the Style heading in the Options pane. Previously, these options were under the Graph Frame heading." },
+      { cat: "breaking", title: "New icon for aggregated measures", body: "There is a new icon for aggregated measures (replacing the previous icon)." },
+      { cat: "removal", title: "Removal of the Deprecated 'Rapid Growth' Option for Decision Trees", body: "The deprecated Rapid growth option is now removed from any existing reports when you promote them to this release." },
+    ]
+  },
+  {
+    id: "2024.10", type: "stable",
+    label: "Stable 2024.10",
+    labelFull: "Stable 2024.10 (October 2024)",
+    month: "October 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1i3iya0wrf38en110ebndcbof87.htm",
+    items: [
+      { cat: "new", title: "New Welcome to SAS Viya Page", body: "On the new Welcome to SAS Viya page, you can access demos, learn more about SAS Viya platform applications, and change your global settings. By default, this page appears when you sign in." },
+      { cat: "breaking", title: "Root URL now routes to /SASLanding/", body: "The root URL for the SAS Viya platform now routes users to /SASLanding/ by default. Previously, the root URL was routed to /SASDrive/ by default." },
+    ]
+  },
+  {
+    id: "2024.12", type: "stable",
+    label: "Stable 2024.12",
+    labelFull: "Stable 2024.12 (December 2024)",
+    month: "December 2024",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p0eq82bn5mmj7kn1s33l7drtprov.htm",
+    items: [
+      { cat: "new", title: "Support for Viewing and Editing Source Tables When Viewing Reports", body: "You can now view and edit source tables when you are viewing a report if you are authorized to do so. Previously, this feature was available only when you were editing a report." },
+      { cat: "enhancement", title: "Enhanced Parallel Coordinates Plot Object", body: "Parallel coordinates plot objects have the following enhancements: color-mapped display rules are now supported for categorical data items; Fill, Gradient, Missing, Data tip style, and Data tip background options are available under the Style heading." },
+      { cat: "enhancement", title: "Improved accessibility in Edit Rich Text and Edit Title windows", body: "The Edit Rich Text window and the Edit Title window have been updated for improved accessibility and performance. The Export Report Package window has been updated for improved accessibility." },
+      { cat: "deprecation", title: "SAS Drive Is Now Deprecated", body: "The SAS Drive application is deprecated and disabled by default, starting in the 2024.12 release. The functionality of SAS Drive is now available on the Content page in SAS Environment Manager, and administrators can re-enable SAS Drive until its official retirement in the 2026.04 release." },
+    ]
+  },
+  {
+    id: "2025.02", type: "stable",
+    label: "Stable 2025.02",
+    labelFull: "Stable 2025.02 (February 2025)",
+    month: "February 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p094kidtzkplm6n1lr0lxyprln6b.htm",
+    items: [
+      { cat: "enhancement", title: "Revised Workflow for Copying Links and Copying Embeddable Markup", body: "There are now separate menu options for copying links and for copying embeddable markup for reports, report pages, and objects. A new Copy Embeddable Markup window enables you to copy a code snippet for use in the SAS Viya SDK for JavaScript." },
+    ]
+  },
+  {
+    id: "2025.03", type: "stable",
+    label: "Stable 2025.03",
+    labelFull: "Stable 2025.03 (March 2025)",
+    month: "March 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1d08u7yito0ipn1xdg490q7a6jb.htm",
+    items: [
+      { cat: "new", title: "New Options for Report Data Privacy", body: "There are new report options that enable you to restrict users from downloading data and detail data; exporting Microsoft Excel worksheets, images, or report packages; or printing a PDF. You can specify whether the options are always disabled or disabled only if private data is present." },
+      { cat: "new", title: "New Option for Slider Controls — Missing values check box", body: "Slider controls have a new Missing values option check box. When selected, the slider includes missing values in filters. A new Include missing values menu option is also available in the slider object menu." },
+      { cat: "new", title: "Enhanced Report Parameters — character-based and rank support", body: "You can now use an expression to set the value of character-based parameters. You can use ranks in your parameter expressions to subset the scope of the expression." },
+      { cat: "new", title: "New Inline Text Editing", body: "You can now edit text and titles directly on the canvas without having to use another window. Double-click the text to enter inline edit mode. Enter a brace '{' to add dynamic values (data items, parameters, timestamps, etc.)." },
+    ]
+  },
+  {
+    id: "2025.04", type: "stable",
+    label: "Stable 2025.04",
+    labelFull: "Stable 2025.04 (April 2025)",
+    month: "April 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1q5s694vezbovn1kmv63q6dxc9e.htm",
+    items: [
+      { cat: "new", title: "New SAS Visual Analytics API", body: "The new SAS Visual Analytics API enables application developers to perform basic report tasks, such as creating and editing reports, exporting reports as PDF files, exporting report packages, and exporting data from a report." },
+      { cat: "new", title: "Expanded Graph Options (Preview) — bar, line, pie charts", body: "Bar charts, line charts, and pie charts now have new options that were formerly available only in SAS Graph Builder. These expanded options are a preview feature for this release." },
+    ]
+  },
+  {
+    id: "2025.06", type: "stable",
+    label: "Stable 2025.06",
+    labelFull: "Stable 2025.06 (June 2025)",
+    month: "June 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n0x4djfc6shyutn1uqmtccqpp3nd.htm",
+    items: [
+      { cat: "enhancement", title: "(No specific changes listed)", body: "Refer to the SAS Help Center for details on this release." },
+    ]
+  },
+  {
+    id: "2025.07", type: "stable",
+    label: "Stable 2025.07",
+    labelFull: "Stable 2025.07 (July 2025)",
+    month: "July 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1ijws3iandd43n15p83wi8fgbnu.htm",
+    items: [
+      { cat: "enhancement", title: "New Options for Slider Controls — Range minimum and maximum", body: "The new Range minimum and Range maximum options for the slider control replace the Set fixed range option. You can assign parameters to these options to dynamically set the range for the slider." },
+    ]
+  },
+  {
+    id: "2025.08", type: "stable",
+    label: "Stable 2025.08",
+    labelFull: "Stable 2025.08 (August 2025)",
+    month: "August 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n07ac75iumk2k0n1wegeeas4qw8m.htm",
+    items: [
+      { cat: "new", title: "Limit the Visibility of a Report Page", body: "You can now choose whether a report page is available to all users or to one or more individual users. When visibility is restricted, users who are not on the selected members list cannot see the page when they view the report." },
+      { cat: "new", title: "Expanded Graph Options (Preview) — more chart types", body: "Butterfly chart, dual axis bar chart, dual axis bar-line chart, dual axis line chart, needle plot, schedule chart, targeted bar chart, and treemap now have expanded graph options as a preview feature." },
+    ]
+  },
+  {
+    id: "2025.09", type: "stable",
+    label: "Stable 2025.09",
+    labelFull: "Stable 2025.09 (September 2025)",
+    month: "September 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n07ub78t74mbxon19uyim8yywpl9.htm",
+    items: [
+      { cat: "new", title: "New Report-Level Option to Disable the Report State", body: "You can use a new report-level option, Disable persistence of report state, to specify that the report state for a particular report is not persisted for any users. This option ensures that the report always opens in the same report state that the report designer specified when they saved the report." },
+    ]
+  },
+  {
+    id: "2025.10", type: "stable",
+    label: "Stable 2025.10",
+    labelFull: "Stable 2025.10 (October 2025)",
+    month: "October 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1bc8sbmk7qmp6n1rxdxmhc5hm1m.htm",
+    items: [
+      { cat: "new", title: "Expanded Graph Options (Preview) — time series and bubble charts", body: "Bubble change plot, bubble plot, comparative time series plot, dual axis time series plot, and time series plot now have expanded graph options as a preview feature." },
+    ]
+  },
+  {
+    id: "2025.11", type: "stable",
+    label: "Stable 2025.11",
+    labelFull: "Stable 2025.11 (November 2025)",
+    month: "November 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p1age677pgfcv9n14ua3s6cwjzq4.htm",
+    items: [
+      { cat: "change", title: "Changes to Sentiment Analysis for Text Topics Objects", body: "The text topics object now uses the ApplySentimentConcepts CAS action to perform sentiment analysis. Documents can now have Mixed sentiment values, or None where no sentiment is detected. The numeric sentiment ranges have changed. Note: If you promote a report from a previous release, the selection status for Neutral sentiment corresponds to both the Mixed and None sentiment values." },
+    ]
+  },
+  {
+    id: "2025.12", type: "stable",
+    label: "Stable 2025.12",
+    labelFull: "Stable 2025.12 (December 2025)",
+    month: "December 2025",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p06t4lncn8uyabn1cvshdbxrchrm.htm",
+    items: [
+      { cat: "new", title: "Expanded Graph Options — Now Generally Available", body: "The new graph options that were formerly available only for 'preview' are now generally available. All chart types now have options previously only available in SAS Graph Builder: bar charts, bubble change plot, bubble plot, butterfly chart, comparative time series plot, dot plot, dual axis bar/bar-line/line/time series charts, line charts, needle plot, numeric series plot, pie charts, scatter plot, schedule chart, step plot, targeted bar chart, time series plot, treemap, vector plot, waterfall chart." },
+      { cat: "new", title: "Dynamic Reference Lines", body: "You can now assign a parameter (including an expression-based parameter) as the value of a reference line. New options are available for the reference line style, width, and color." },
+      { cat: "enhancement", title: "Enhanced Viewer for Source Tables", body: "The user interface for viewing source tables is enhanced. You can now change the display format of columns when you are viewing the table in a view-only state." },
+      { cat: "enhancement", title: "Support for Mapping External URLs in Reports", body: "When you migrate report content to a new environment, you can update external URLs in your report on the Import page in SAS Environment Manager (Esri ArcGIS feature services, data-driven content objects, image objects, etc.)." },
+    ]
+  },
+  {
+    id: "2026.02", type: "stable",
+    label: "Stable 2026.02",
+    labelFull: "Stable 2026.02 (February 2026)",
+    month: "February 2026",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n1xfuh3yx856v5n1ssqhrbwo0n50.htm",
+    items: [
+      { cat: "breaking", title: "Change to the Font Service for the SAS Visual Analytics SDK", body: "Fonts from viyafonts.css are no longer included in exported report packages. If you use fonts in the viyafonts.css file, you must now use a publicly available alternative (e.g., Google Fonts) or host a copy and define fonts using your own style sheet." },
+      { cat: "breaking", title: "Change to Device Management", body: "The SAS device management deliverable is no longer included in the SAS Viya platform. SAS recommends a dedicated MDM platform to ensure security and data governance." },
+      { cat: "new", title: "Enhanced Notifications for Comments", body: "Comments have been enhanced so that you can mention another user. Notifications for comments in reports are now interactive. When you mention another user in a comment (@username), that user receives a notification with an interactive link to the comment." },
+      { cat: "new", title: "SAS Viya Copilot for SAS Visual Analytics (Preview)", body: "SAS Viya Copilot for SAS Visual Analytics has capabilities tailored for users building reports and dashboards. Report designers can use the copilot capabilities to build and modify reports, discover data insights, and get AI-generated summaries of charts. The copilot uses an LLM that includes official SAS documentation to help ensure responses are relevant and accurate. Note: Preview feature for 2026.02." },
+    ]
+  },
+  {
+    id: "2026.03", type: "stable",
+    label: "Stable 2026.03",
+    labelFull: "Stable 2026.03 (March 2026)",
+    month: "March 2026",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/p14dp0x5knoibbn15ygdd1g4dtm1.htm",
+    items: [
+      { cat: "new", title: "Links Are Supported for Maximized Objects", body: "Page links and report links are now supported when a report object is maximized, which enables you to see the entire object that you are linking from." },
+      { cat: "enhancement", title: "Updated Report Review Pane", body: "The Report Review pane now displays a warning if your report contains an expression-based parameter or a parameter that is not used by any objects." },
+    ]
+  },
+  {
+    id: "2026.04", type: "stable",
+    label: "Stable 2026.04",
+    labelFull: "Stable 2026.04 (April 2026)",
+    month: "April 2026",
+    url: "https://go.documentation.sas.com/doc/en/vacdc/v_037/vawn/n00c2wjeql0cssn1vd40l53genti.htm",
+    items: [
+      { cat: "new", title: "SAS Viya Copilot for SAS Visual Analytics", body: "SAS Viya Copilot for SAS Visual Analytics has capabilities tailored for users building reports and dashboards. Report designers can use the copilot capabilities to build and modify reports, discover data insights, get AI-generated summaries of charts, and more. The copilot uses a large language model (LLM) that includes the official SAS documentation for SAS Visual Analytics to help ensure that the responses are relevant and accurate. The copilot can provide instructions from the documentation to help you complete reporting tasks." },
+      { cat: "new", title: "Override Local Data Items in the Data Roles Pane", body: "You can now edit the name for a data item that is used by an object in the Data Roles pane. You can also edit the aggregation or the format, as long as this option is available in the Data pane. You no longer have to duplicate a data item in the data source when you want to override the label, the aggregation, or the format for a specific object." },
+      { cat: "change", title: "The Official Retirement of SAS Drive Is Deferred Until 2026.06", body: "The SAS Drive application is deprecated and disabled by default. The functionality of SAS Drive is available on the Content page in SAS Environment Manager, and administrators can re-enable SAS Drive until its official retirement in the 2026.06 release." },
+    ]
+  },
+];
+
+// ─── COMBINED + SORTED ────────────────────────────────────────────────────────
+const allReleases = [...ltsReleases, ...stableReleases].sort((a, b) => sortKey(a) - sortKey(b));
+
+let currentMode = 'both';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-both').className   = 'mode-btn' + (mode === 'both'   ? ' active-both'   : '');
+  document.getElementById('mode-lts').className    = 'mode-btn' + (mode === 'lts'    ? ' active-lts'    : '');
+  document.getElementById('mode-stable').className = 'mode-btn' + (mode === 'stable' ? ' active-stable' : '');
+  rebuildDropdowns();
+  updateButton();
+}
+
+function getFilteredReleases() {
+  if (currentMode === 'lts')    return allReleases.filter(r => r.type === 'lts');
+  if (currentMode === 'stable') return allReleases.filter(r => r.type === 'stable');
+  return allReleases;
+}
+
+function rebuildDropdowns() {
+  const releases = getFilteredReleases();
+  const fromSel  = document.getElementById('from-version');
+  const toSel    = document.getElementById('to-version');
+  const prevFrom = fromSel.value;
+  const prevTo   = toSel.value;
+
+  fromSel.innerHTML = '<option value="" disabled>Select your starting version…</option>';
+  toSel.innerHTML   = '<option value="" disabled>Select your target version…</option>';
+
+  releases.forEach(r => {
+    const o1 = new Option(r.labelFull, r.id + '__' + r.type);
+    const o2 = new Option(r.labelFull, r.id + '__' + r.type);
+    // Visually distinguish LTS vs stable with prefix chars
+    if (r.type === 'lts')    { o1.style.fontWeight = o2.style.fontWeight = '700'; }
+    fromSel.appendChild(o1);
+    toSel.appendChild(o2);
+  });
+
+  // Restore selections if still valid
+  if ([...fromSel.options].some(o => o.value === prevFrom)) fromSel.value = prevFrom;
+  if ([...toSel.options].some(o => o.value === prevTo))     toSel.value   = prevTo;
+}
+
+function updateButton() {
+  const btn = document.getElementById('show-btn');
+  btn.disabled = !(document.getElementById('from-version').value && document.getElementById('to-version').value);
+}
+
+document.getElementById('from-version').addEventListener('change', updateButton);
+document.getElementById('to-version').addEventListener('change', updateButton);
+
+// Initial build
+rebuildDropdowns();
+
+// ─── SHOW CHANGES ─────────────────────────────────────────────────────────────
+function showChanges() {
+  const fromVal = document.getElementById('from-version').value;
+  const toVal   = document.getElementById('to-version').value;
+  if (!fromVal || !toVal) return;
+
+  const releases = getFilteredReleases();
+  const fromIdx  = releases.findIndex(r => r.id + '__' + r.type === fromVal);
+  const toIdx    = releases.findIndex(r => r.id + '__' + r.type === toVal);
+
+  const placeholder = document.getElementById('placeholder');
+  const noChanges   = document.getElementById('no-changes');
+  const results     = document.getElementById('results');
+  const summaryBar  = document.getElementById('summary-bar');
+  const statsBar    = document.getElementById('stats-bar');
+
+  placeholder.style.display = 'none';
+  noChanges.style.display   = 'none';
+  results.innerHTML         = '';
+  statsBar.style.display    = 'none';
+
+  if (fromIdx < 0 || toIdx < 0 || fromIdx >= toIdx) {
+    noChanges.style.display = 'block';
+    summaryBar.style.display = 'none';
+    return;
+  }
+
+  const relevant = releases.slice(fromIdx + 1, toIdx + 1);
+  if (relevant.length === 0) {
+    noChanges.style.display = 'block';
+    summaryBar.style.display = 'none';
+    return;
+  }
+
+  const fromR = releases[fromIdx];
+  const toR   = releases[toIdx];
+
+  // Count stats
+  let counts = { new: 0, enhancement: 0, breaking: 0, removal: 0, deprecation: 0, change: 0 };
+  let ltsCount = 0, stableCount = 0;
+  relevant.forEach(r => {
+    if (r.type === 'lts') ltsCount++; else stableCount++;
+    r.items.forEach(item => { if (counts[item.cat] !== undefined) counts[item.cat]++; });
+  });
+
+  summaryBar.innerHTML = `
+    <span class="path">${fromR.labelFull}</span>
+    <span style="color:#888;margin:0 6px;">→</span>
+    <span class="path">${toR.labelFull}</span>
+    <span class="meta">(${relevant.length} release${relevant.length !== 1 ? 's' : ''} in range)</span>
+  `;
+  summaryBar.style.display = 'block';
+
+  statsBar.innerHTML = '';
+  if (ltsCount)              statsBar.innerHTML += `<span class="stat-chip chip-lts-count">🔒 ${ltsCount} LTS release${ltsCount!==1?'s':''}</span>`;
+  if (stableCount)           statsBar.innerHTML += `<span class="stat-chip chip-stable-count">🔄 ${stableCount} Stable release${stableCount!==1?'s':''}</span>`;
+  if (counts.new)            statsBar.innerHTML += `<span class="stat-chip chip-new">✦ ${counts.new} New Feature${counts.new!==1?'s':''}</span>`;
+  if (counts.enhancement)    statsBar.innerHTML += `<span class="stat-chip chip-enhancement">⬆ ${counts.enhancement} Enhancement${counts.enhancement!==1?'s':''}</span>`;
+  if (counts.breaking)       statsBar.innerHTML += `<span class="stat-chip chip-breaking">⚠ ${counts.breaking} Breaking Change${counts.breaking!==1?'s':''}</span>`;
+  if (counts.removal)        statsBar.innerHTML += `<span class="stat-chip chip-removal">✖ ${counts.removal} Removal${counts.removal!==1?'s':''}</span>`;
+  if (counts.deprecation)    statsBar.innerHTML += `<span class="stat-chip chip-deprecation">⏳ ${counts.deprecation} Deprecation${counts.deprecation!==1?'s':''}</span>`;
+  if (counts.change)         statsBar.innerHTML += `<span class="stat-chip chip-change">⚙ ${counts.change} Change${counts.change!==1?'s':''}</span>`;
+  statsBar.style.display = 'flex';
+
+  // Group by type for timeline dividers
+  let lastType = null;
+  relevant.forEach((r, i) => {
+    if (currentMode === 'both' && r.type !== lastType && i > 0) {
+      const divider = document.createElement('div');
+      divider.className = 'timeline-divider';
+      divider.innerHTML = `<span>${r.type === 'lts' ? '🔒 LTS Release' : '🔄 Stable Release'}</span>`;
+      results.appendChild(divider);
+    }
+    lastType = r.type;
+
+    const section = document.createElement('div');
+    section.className = `release-section type-${r.type}`;
+
+    const badge = r.type === 'lts'
+      ? `<span class="badge-lts">LTS</span>`
+      : `<span class="badge-stable">Stable</span>`;
+
+    const headerClass = r.type === 'lts' ? 'lts-header' : 'stable-header';
+
+    section.innerHTML = `
+      <div class="release-header ${headerClass}">
+        <h2>${r.labelFull}${badge}</h2>
+        <a href="${r.url}" target="_blank">View in SAS Help Center ↗</a>
+      </div>
+      <div class="release-body">
+        ${r.note ? `<p class="note-box">ℹ ${r.note}</p>` : ''}
+        ${renderItems(r.items, 'new',         '✦ New Features')}
+        ${renderItems(r.items, 'enhancement', '⬆ Enhancements')}
+        ${renderItems(r.items, 'breaking',    '⚠ Breaking Changes')}
+        ${renderItems(r.items, 'removal',     '✖ Removals')}
+        ${renderItems(r.items, 'deprecation', '⏳ Deprecations')}
+        ${renderItems(r.items, 'change',      '⚙ Changes')}
+      </div>
+    `;
+    results.appendChild(section);
+  });
+}
+
+function renderItems(items, cat, label) {
+  const filtered = items.filter(i => i.cat === cat);
+  if (!filtered.length) return '';
+  return `
+    <div class="category-block cat-${cat}">
+      <div class="category-title">${label}</div>
+      ${filtered.map(item => `
+        <div class="feature-item">
+          <h4>${item.title}</h4>
+          <p>${item.body.replace(/\n/g, '<br/>')}</p>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

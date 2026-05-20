@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAS® Visual Investigator — What's New Explorer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f9; color: #1a1a2e; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; padding: 24px 32px; display: flex; align-items: center; gap: 20px; }
+  header .logo { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+  header .subtitle { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+  .controls-bar { background: #fff; border-bottom: 1px solid #e0e4ea; padding: 18px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .mode-group { display: flex; flex-direction: column; gap: 6px; }
+  .mode-group label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  .mode-buttons { display: flex; gap: 4px; }
+  .mode-btn { padding: 6px 14px; border: 2px solid #d1d5db; border-radius: 6px; background: #fff; cursor: pointer; font-size: 0.82rem; font-weight: 600; color: #374151; transition: all 0.15s; }
+  .mode-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .mode-btn.active-both { background: #6366f1; border-color: #6366f1; color: #fff; }
+  .mode-btn.active-lts { background: #003366; border-color: #003366; color: #fff; }
+  .mode-btn.active-stable { background: #1b5e20; border-color: #1b5e20; color: #fff; }
+  .select-group { display: flex; flex-direction: column; gap: 6px; }
+  .select-group label { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  select { padding: 7px 12px; border: 1.5px solid #d1d5db; border-radius: 6px; font-size: 0.88rem; color: #1f2937; background: #fff; min-width: 230px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 12px; padding-right: 32px; cursor: pointer; }
+  select:focus { outline: none; border-color: #6366f1; }
+  .compare-btn { padding: 8px 22px; background: #0f3460; color: #fff; border: none; border-radius: 6px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background 0.15s; align-self: flex-end; }
+  .compare-btn:hover { background: #1a237e; }
+  main { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+  .summary-card { background: #fff; border-radius: 12px; border: 1px solid #e0e4ea; padding: 20px 24px; margin-bottom: 24px; }
+  .summary-title { font-size: 1rem; font-weight: 700; color: #1f2937; margin-bottom: 12px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge .count { opacity: 0.85; }
+  .badge-new     { background: #e0f2fe; color: #0369a1; }
+  .badge-enhancement { background: #f0fdf4; color: #166534; }
+  .badge-breaking { background: #fff1f2; color: #9f1239; }
+  .badge-removal { background: #fef3c7; color: #92400e; }
+  .badge-deprecation { background: #fdf4ff; color: #7e22ce; }
+  .badge-change  { background: #f1f5f9; color: #475569; }
+  .release-block { background: #fff; border-radius: 12px; border: 1px solid #e0e4ea; margin-bottom: 20px; overflow: hidden; }
+  .release-header { padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .release-header.lts-header { background: linear-gradient(90deg, #003366 0%, #1565c0 100%); color: #fff; }
+  .release-header.stable-header { background: linear-gradient(90deg, #1b5e20 0%, #2e7d32 100%); color: #fff; }
+  .release-header a { color: rgba(255,255,255,0.8); font-size: 0.78rem; text-decoration: none; white-space: nowrap; }
+  .release-header a:hover { color: #fff; text-decoration: underline; }
+  .release-header .ver { font-size: 1.1rem; font-weight: 700; }
+  .release-header .meta { font-size: 0.8rem; opacity: 0.8; }
+  .release-type-tag { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .lts-tag { background: rgba(255,255,255,0.18); color: #fff; }
+  .stable-tag { background: rgba(255,255,255,0.18); color: #fff; }
+  .items-list { padding: 0 24px 16px; }
+  .item { border-bottom: 1px solid #f0f3f7; padding: 12px 0; display: flex; gap: 12px; }
+  .item:last-child { border-bottom: none; }
+  .item-cat { flex-shrink: 0; padding: 2px 8px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; height: fit-content; margin-top: 2px; }
+  .cat-new         { background: #e0f2fe; color: #0369a1; }
+  .cat-enhancement { background: #f0fdf4; color: #166534; }
+  .cat-breaking    { background: #fff1f2; color: #9f1239; }
+  .cat-removal     { background: #fef3c7; color: #92400e; }
+  .cat-deprecation { background: #fdf4ff; color: #7e22ce; }
+  .cat-change      { background: #f1f5f9; color: #475569; }
+  .item-content { flex: 1; }
+  .item-title { font-weight: 600; font-size: 0.9rem; color: #1f2937; margin-bottom: 3px; }
+  .item-desc { font-size: 0.82rem; color: #4b5563; line-height: 1.5; }
+  .placeholder { text-align: center; padding: 60px 24px; color: #9ca3af; }
+  .placeholder h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: #6b7280; }
+  footer { text-align: center; padding: 24px; font-size: 0.78rem; color: #9ca3af; }
+  footer a { color: #6366f1; text-decoration: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; background: #fff; border-radius: 8px; border: 1px solid #e0e4ea; padding: 12px 18px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.76rem; color: #374151; }
+  .lts-dot { width: 12px; height: 12px; border-radius: 2px; background: #003366; }
+  .stable-dot { width: 12px; height: 12px; border-radius: 2px; background: #1b5e20; }
+  .range-info { font-size: 0.82rem; color: #4b5563; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 14px; margin-bottom: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">SAS® Visual Investigator</div>
+    <div class="subtitle">What's New — Interactive Change Explorer &nbsp;|&nbsp; LTS &amp; Stable Releases &nbsp;|&nbsp; 2022.1.3 – 2026.02</div>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="mode-group">
+    <label>Release Type</label>
+    <div class="mode-buttons">
+      <button class="mode-btn active-both" onclick="setMode('both')" id="btn-both">Both</button>
+      <button class="mode-btn" onclick="setMode('lts')" id="btn-lts">LTS Only</button>
+      <button class="mode-btn" onclick="setMode('stable')" id="btn-stable">Stable Only</button>
+    </div>
+  </div>
+  <div class="select-group">
+    <label>From Release (older)</label>
+    <select id="fromSel"></select>
+  </div>
+  <div class="select-group">
+    <label>To Release (newer)</label>
+    <select id="toSel"></select>
+  </div>
+  <button class="compare-btn" onclick="showChanges()">Show Changes</button>
+</div>
+
+<main>
+  <div class="legend">
+    <div class="legend-item"><div class="lts-dot"></div> Long-Term Support (LTS)</div>
+    <div class="legend-item"><div class="stable-dot"></div> Stable (monthly) release</div>
+    <div class="legend-item"><span class="badge badge-new">New</span> New capability</div>
+    <div class="legend-item"><span class="badge badge-enhancement">Enhancement</span> Improvement to existing feature</div>
+    <div class="legend-item"><span class="badge badge-breaking">Breaking</span> Breaking / required action</div>
+    <div class="legend-item"><span class="badge badge-removal">Removal</span> Feature removed</div>
+    <div class="legend-item"><span class="badge badge-deprecation">Deprecation</span> Feature deprecated</div>
+    <div class="legend-item"><span class="badge badge-change">Change</span> Behavioral or API change</div>
+  </div>
+  <div id="results">
+    <div class="placeholder"><h3>Select a From and To release, then click Show Changes</h3><p>All changes between the two releases (inclusive of To) will be displayed.</p></div>
+  </div>
+</main>
+
+<footer>
+  Source: <a href="https://go.documentation.sas.com/doc/en/vicdc/v_044/visgatorwn/n1t65fdt03kqftn1ubydae7lncx0.htm" target="_blank">What's New in SAS® Visual Investigator</a> &nbsp;|&nbsp; Documentation version v_044 &nbsp;|&nbsp; Generated February 2026
+</footer>
+
+<script>
+const ltsReleases = [
+  {
+    version: 'LTS 2022.09', label: 'LTS 2022.09 (November 2022)', month: 'November 2022', sortKey: 2022115,
+    items: [
+      { cat: 'removal', title: 'Removal of File Import and Database Import', desc: 'The file and database import feature has been removed from SAS Visual Investigator.' },
+      { cat: 'breaking', title: 'Changes to CORS Settings for SAS Mobile Investigator', desc: 'Security improvements require updating CORS settings for any Android devices connecting to SAS Mobile Investigator.' },
+      { cat: 'change', title: 'Changes to Application Themes', desc: 'The Inspire theme has been removed. The Illuminate theme is renamed to Light. The Ignite theme is renamed to Dark. If a user had the Inspire theme selected, the default theme is displayed on next sign-in.' },
+      { cat: 'new', title: 'Activities Reports Replace Audit Reports', desc: 'Users can access SAS Visual Investigator activities from the Reports page. New capabilities control which users can view user activity reports.' },
+      { cat: 'enhancement', title: 'Improved User Interface When Viewing Transactions in Network Diagrams', desc: 'The network diagram user interface has been improved to make it easier to work with social links and transaction links.' },
+      { cat: 'new', title: 'Support for Segmentation in DATA Step Scenarios', desc: 'You can now use segments in DATA step scenarios.' },
+      { cat: 'new', title: 'Save the REST API Response Body as a JSON Data Type', desc: 'Administrators can select to save the REST API response body in a workflow variable of JSON data type for use in script tasks.' },
+      { cat: 'new', title: 'Performing Bulk Operations for Relationship Links', desc: 'Using the Data Hub REST API, you can now create or update relationship links as a bulk operation.' },
+      { cat: 'new', title: 'Define Indexer Partition Tuning Settings in the Administration Interface', desc: 'Administrators can tune indexer performance by defining indexer partition tuning settings in the Manage Investigate and Search interface.' },
+      { cat: 'enhancement', title: 'Incremental Indexing Performance', desc: 'Incremental Indexing now uses cursor-based queries to page through records, improving performance and reducing the need for functional indexes on underlying database tables.' },
+      { cat: 'new', title: 'Capture the Creator of an Entity Instance', desc: 'Investigators can capture the user who creates an entity instance object, to use later in the workflow process.' },
+      { cat: 'new', title: 'Users and Administrators Can Assign a Workflow Task to Others', desc: 'Investigators and administrators can now assign a workflow task to another user through the Investigate and Search Data interface or the Manage interface.' },
+      { cat: 'new', title: 'SAS Mobile Investigator Now Included in Every Deployment', desc: 'SAS Mobile Investigator is now available in every deployment of SAS Visual Investigator and is no longer licensed separately.' },
+      { cat: 'new', title: 'Recently Viewed Objects in SAS Mobile Investigator', desc: 'In SAS Mobile Investigator, users can now tap Recently Viewed to display their ten most recently viewed objects.' },
+      { cat: 'new', title: 'Delete Objects in SAS Mobile Investigator', desc: 'Administrators can now enable users to delete objects in SAS Mobile Investigator via the Delete option in the More menu.' },
+      { cat: 'new', title: 'New Hyperlink Control in Mobile Pages', desc: 'Administrators can now add Hyperlink controls to mobile pages.' },
+      { cat: 'new', title: 'Get Directions from Current Location', desc: 'Administrators can include the Directions button on Map controls. Users can tap Directions to navigate from their current location to the map pin location.' },
+      { cat: 'new', title: 'New Placeholder Type in Mobile Home Page Searches', desc: 'Administrators can now add list placeholders to a mobile Home page search.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improved indexer partitioning and fetching performance; improved job reporting; pinned slide-out panes are now adjustable in size; improved workflow task notification emails; SAS Mobile Investigator: Now button configurability on Date-Time control; workflow tasks display avatar or initials of relevant user.' },
+    ]
+  },
+  {
+    version: 'LTS 2023.03', label: 'LTS 2023.03 (May 2023)', month: 'May 2023', sortKey: 2023055,
+    items: [
+      { cat: 'removal', title: 'Removal of Entity Resolution', desc: 'The native entity resolution feature has been removed from SAS Visual Investigator. SAS recommends using an external resource such as RTENG or SAS Data Management.' },
+      { cat: 'new', title: 'System Diagram', desc: 'Administrative users can now view a diagram displaying all relationships between entities, child entities, reference data, relationships, and transactions across an entire SAS Visual Investigator implementation.' },
+      { cat: 'new', title: 'Support for Azure SQL Databases', desc: 'Administrators can connect to external data stores hosted on Azure SQL Database and Azure SQL Managed Instance.' },
+      { cat: 'new', title: 'Add Multiple Files and Links as Attachments', desc: 'SAS Visual Investigator users can now add multiple files as attachments and, depending on configuration, link to documents stored in external document repositories.' },
+      { cat: 'enhancement', title: 'Recently Viewed Control Enhancements', desc: 'Users can now better manage the Recently Viewed control: Clear all objects, clear a selected object, or add an object to a workspace by right-clicking.' },
+      { cat: 'new', title: 'Sort Search Results by Oldest First', desc: 'Users can now sort search results by Date created (oldest first) and Date created (newest first), in addition to Relevance, Label, Entity, and Attachments.' },
+      { cat: 'new', title: 'Compression for Mobile Images', desc: 'When uploading an image to SAS Mobile Investigator, users can now choose to resize the image (Original, Small, Medium, Large).' },
+      { cat: 'new', title: 'View Linked Attachments in SAS Mobile Investigator', desc: 'SAS Mobile Investigator users can now view attachments stored in external document repositories.' },
+      { cat: 'new', title: 'Multiple Image Upload in SAS Mobile Investigator', desc: 'Users can now upload multiple images in a single action in SAS Mobile Investigator.' },
+      { cat: 'new', title: 'Editor Window for Scenario Expressions', desc: 'Scenario designers can use a new Expression window to create expressions, enabling selection of valid fields for inclusion in scenario expressions.' },
+      { cat: 'new', title: 'Ability to Cancel a Scenario Administration Service Job', desc: 'Administrators can use a REST call to cancel a running job started by the Scenario Administration service.' },
+      { cat: 'new', title: 'Ability to Retain Flow Source Data in CAS', desc: 'Large flow source data can now be left loaded in CAS for future flow version runs, saving time and increasing efficiency.' },
+      { cat: 'new', title: 'New Column in the Flows Tab Table', desc: 'A Versioned column has been added to the Flows tab on the Alerts page to quickly determine whether a flow has one or more published versions.' },
+      { cat: 'new', title: 'New Column in the Scenario Test Results Tab Records Table', desc: 'A Triggering Records IDs column has been added to the Records table on the scenario Test Results tab, displaying IDs of records that triggered each scenario-fired event.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improvements to Map and Timeline controls; configurable max capacity of Recently Viewed Objects list; Recently Viewed list persists across sessions; ability to disable SAS Mobile Investigator page event hooks; bulk workflow management on Active Workflows tab.' },
+    ]
+  },
+  {
+    version: 'LTS 2023.10', label: 'LTS 2023.10 (November 2023)', month: 'November 2023', sortKey: 2023115,
+    items: [
+      { cat: 'new', title: 'Document Generation', desc: 'SAS Visual Investigator\'s next generation printing functionality. Document templates are built from reusable blocks that display object information in configurable formats, can include data from related objects, and outputs can include attachments.' },
+      { cat: 'breaking', title: 'Withdrawal of Support for Application Multi-Tenancy', desc: 'Support for application multi-tenancy for SAS Viya platform is currently suspended. Customers requiring separate tenants are encouraged to deploy SAS Viya platform into more than one namespace on the same Kubernetes cluster.' },
+      { cat: 'new', title: 'Filter by Multiple Entities within My Tasks and the Tasks Page', desc: 'You can now filter on multiple entities from the Entity Type and Workflow column headings of your associated tasks, as well as from the My Tasks component of the Home page.' },
+      { cat: 'new', title: 'New DATA Step Scenario Macro Call', desc: 'Include the %NON_EVENT macro call in your DATA step code to see non-fired events in DATA step scenario test results.' },
+      { cat: 'new', title: 'CSV Index Analyzer', desc: 'A custom analyzer that enables accurate and case-insensitive searching on object field values that contain commas.' },
+      { cat: 'change', title: 'Network Diagram Properties', desc: 'The Calculate link counts option is no longer selected by default, resulting in improved performance of network diagrams in SAS Visual Investigator.' },
+      { cat: 'enhancement', title: 'Character Length Increased', desc: 'The character length limit has been increased to 255 characters for labels and descriptions.' },
+      { cat: 'new', title: 'Disabled Condition in Page Builder', desc: 'When designing pages in Page Builder, you can now set specific controls to be Disabled, in addition to Hidden, Read-only, and Required.' },
+      { cat: 'new', title: 'Select Default Search View', desc: 'You can now select the default view for displaying search results.' },
+      { cat: 'new', title: 'Filter Preconfigured Search Results', desc: 'SAS Visual Investigator users can now filter information returned by preconfigured searches.' },
+      { cat: 'new', title: 'New Desktop Properties', desc: 'You can now set the Default Results View and Default Workspace View for all SAS Visual Investigator users. You can also disable solution applications and extensions.' },
+      { cat: 'new', title: 'Select Default Workspace View Override', desc: 'SAS Visual Investigator users can now override the Default Workspace View configured by administrators.' },
+      { cat: 'deprecation', title: 'Deprecation of Print Templates', desc: 'Print templates are deprecated starting in SAS Visual Investigator 2023.09. The end-of-life date is SAS Visual Investigator 2025.09 LTS. SAS recommends using Document Generation.' },
+      { cat: 'new', title: 'Migration from SAS Viya 4 to SAS Viya 4', desc: 'Full-system and tenant migration are now available when migrating SAS Visual Investigator from one SAS Viya 4 deployment to another.' },
+      { cat: 'new', title: 'Data Masking', desc: 'Administrators can configure SAS Visual Investigator to mask the contents of fields to hide sensitive information from unauthorized users, with configurable group access.' },
+      { cat: 'new', title: 'Radio Button Group Control', desc: 'A new radio button group control enables data selection and input with fewer clicks. Supports single lists, reference data hierarchy lists, and can enforce process compliance.' },
+      { cat: 'new', title: 'Create Heterogeneous Links in SAS Visual Investigator', desc: 'Administrators can enable the creation of heterogeneous links when using the Relate To or Relationships toolbar buttons.' },
+      { cat: 'new', title: 'Ability to Save Objects as Drafts in SAS Mobile Investigator', desc: 'When creating a new object using SAS Mobile Investigator, users can save the object locally to their device for later review, upload, or deletion.' },
+      { cat: 'new', title: 'Disabled Controls in SAS Mobile Investigator', desc: 'When designing mobile pages in Page Builder, you can now set specific controls to be Disabled, in addition to Hidden, Read-only, and Required.' },
+      { cat: 'new', title: 'Migration from SAS Viya 3.5 to SAS Viya 4', desc: 'Non-multi-tenant SAS Visual Investigator deployments on SAS Viya 3.5 can now be migrated to SAS Viya 4 (requires Release 10.8 Hot Fix 7 or later).' },
+      { cat: 'new', title: 'API Option to Restrict the Indexing of Associated Relationships', desc: 'Using the Data Hub REST API, when indexing specific entities, you can now choose whether to also index related objects, relationships, transactions, and heterogeneous links.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Collapsible Group Box layouts in SAS Mobile Investigator; task claiming no longer required before completion; navigation bar tab customization; relationship load performance improvements; bulk task claim/release; Back to Search navigation; offline image controls in SAS Mobile Investigator; only updated fields sent to server (performance improvement).' },
+    ]
+  },
+  {
+    version: 'LTS 2024.03', label: 'LTS 2024.03 (May 2024)', month: 'May 2024', sortKey: 2024055,
+    items: [
+      { cat: 'new', title: 'Home Page Form Search', desc: 'The Form Search control now enables easier creation of advanced form searches, including date range and numerical range searches, with normal and advanced mode.' },
+      { cat: 'new', title: 'Relationship Searches', desc: 'Relationship searches enable discovery of unknown relationships between objects, specifying maximum length and depth. Results are displayed as a network diagram with detailed query refinement.' },
+      { cat: 'new', title: 'Score Display Control', desc: 'The Score Display control makes it easy to understand the context of a numeric value. Administrators configure the display type (Gauge, Key Level, or Bar), levels, and thresholds.' },
+      { cat: 'new', title: 'Conditional Blocks in Document Generation', desc: 'Administrators can now specify conditions that must be met or not met before a block is included in a generated document.' },
+      { cat: 'new', title: 'Relationship Blocks in Document Templates', desc: 'You can now add Relationship blocks to document templates to include information about the relationship between two objects.' },
+      { cat: 'new', title: 'Additional Search Capability Added', desc: 'The Perform free text searches in Visual Investigator capability can restrict search access for selected user groups, encouraging use of form searches.' },
+      { cat: 'new', title: 'SAS Mobile Investigator Demo Mode', desc: 'Demo mode enables exploring SAS Mobile Investigator functionality without signing in to a server using sample data.' },
+      { cat: 'enhancement', title: 'Enhancements to Attachments in SAS Mobile Investigator', desc: 'You can now add attachments to objects when offline and add/remove attachments from locally saved draft objects.' },
+      { cat: 'new', title: 'Identifying Triggering Records on an External Replication Table', desc: 'You can now identify triggering records on an external replication table, useful when the number exceeds what is flagged by the Alerts service.' },
+      { cat: 'new', title: 'Specify Returned Fields in an API Request', desc: 'When creating solution extensions, you can now specify the fields returned as part of the REST call, for map/network visualizations and lookups.' },
+      { cat: 'new', title: 'API Option to Restrict the Indexing of Associated Relationships', desc: 'Using the Data Hub REST API, when indexing specific entities, you can choose whether to also index related objects and relationships to minimize indexed data.' },
+      { cat: 'enhancement', title: 'Updates to the Scenario Administration Service', desc: 'Improved cleanup of database tables after failed flow deployments; CREATE and DROP permissions no longer required for replication tables; external replication performance improvements.' },
+      { cat: 'enhancement', title: 'Ability to Re-Enable Print Templates', desc: 'Deprecated print templates are disabled by default but can be re-enabled in SAS Environment Manager if needed.' },
+      { cat: 'new', title: 'System Fields on Child Objects', desc: 'You can now add system fields (Created By, Date-Time Created, Last Modified By, Last Modified Date-Time, Version) to child objects. Administrators can display child entities ordered by most recently updated.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Attachments window shows time in addition to date; related object blocks support relationship-linked objects; new relationship templating function for custom HTML documents; image category specification in PDF form blocks; bulk task assignment; multi-language solution support; SAS Charts for data display; ability to re-index a single relationship.' },
+    ]
+  },
+  {
+    version: 'LTS 2024.09', label: 'LTS 2024.09 (November 2024)', month: 'November 2024', sortKey: 2024115,
+    items: [
+      { cat: 'breaking', title: 'Planned Removal of System Table Storage for Context Records Replication', desc: 'The option to store replication records in a system table was deprecated in 2022 and removal is planned for late-2024. Convert to external table storage immediately: upgrade to cadence 2024.02+, configure external replication table, ensure vsd_triggering_txn_flg column exists.' },
+      { cat: 'new', title: 'Saved Searches', desc: 'SAS Visual Investigator users can save frequently executed searches or complex advanced searches to re-run at a later date. Saved searches appear on the Saved Searches page and favorites appear on the Search page.' },
+      { cat: 'enhancement', title: 'Relationship Search Expansion Limits', desc: 'Relationship searches now use separate limits for paths, related objects, and traversals. Expansion limits have been increased and exceeded-limit messages are now more descriptive.' },
+      { cat: 'new', title: 'Create Relationships Using Internal or External Bridge Tables', desc: 'When creating new relationship types, relationships between internal entities can now use external bridge tables, enabling management of relationships in an external database.' },
+      { cat: 'breaking', title: 'Cross-Origin Resource Sharing (CORS) Settings Changed', desc: 'The CORS settings required for SAS Mobile Investigator have changed and must be updated for proper connectivity.' },
+      { cat: 'enhancement', title: 'Job Monitor Cleanup', desc: 'Detailed documentation is now available for cleaning job-related data that accumulates and can slow Job Monitor performance over time.' },
+      { cat: 'new', title: 'SAS Mobile Investigator Available on Apple App Store', desc: 'You can now download SAS Mobile Investigator for Apple devices from the App Store.' },
+      { cat: 'new', title: 'SAS Mobile Investigator Available on Google Play Store', desc: 'You can now download SAS Mobile Investigator for Android devices from the Play Store.' },
+      { cat: 'new', title: 'Cancel Indexing Jobs', desc: 'You can now cancel indexing jobs that are Pending or Running to ensure subsequent jobs can be processed.' },
+      { cat: 'deprecation', title: 'Deprecation of Job Monitoring Endpoints', desc: 'The /svi-feature/jobMonitor endpoints are deprecated in 2024.09. Planned end-of-life is SAS Visual Investigator 2025.03. Endpoints will migrate to /SASVisualInvestigator/jobMonitor.' },
+      { cat: 'deprecation', title: 'Deprecation of Network Analytics', desc: 'The Network Analytics endpoints have been incorporated into the Search and Discovery service. The /svi-network-analytics/centrality endpoint will migrate to /svi-sand/centrality.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improved relationship search performance for large object sets; non-user/non-group field authorization permissions; one-time editable relationship link properties; hidden last-page jump for results exceeding 100,000; enhanced reference data filtering; user locale specification for sorting and value formatting.' },
+    ]
+  },
+  {
+    version: 'LTS 2025.03', label: 'LTS 2025.03 (May 2025)', month: 'May 2025', sortKey: 2025055,
+    items: [
+      { cat: 'deprecation', title: 'SAS Drive Is Now Deprecated', desc: 'The SAS Drive application is deprecated and disabled by default starting in the 2024.12 release. Functionality is now on the Content page in SAS Environment Manager. Official retirement in the 2026.04 release.' },
+      { cat: 'breaking', title: 'User Management and Entity-Level Security Endpoint Changes', desc: 'The User Management and Entity-Level Security endpoints have been moved from the Feature service to the SAS Visual Investigator and Data Hub services respectively. Only the root of the endpoints changes.' },
+      { cat: 'deprecation', title: 'Feature Service Job Monitoring Data Storage Now Deprecated', desc: 'The collection and storage of Job Monitoring data as part of the Feature service is deprecated. Feature schema tables are no longer maintained or accessible. Job monitoring data is now part of the SAS Visual Investigator service.' },
+      { cat: 'change', title: 'Enhancements to SAS Activities and SAS Visual Investigator Reporting', desc: 'SAS Visual Investigator now provides 24 standard actions in the Activities Search Query Builder. Login/logout queries simplified with Any Sign In and Any Sign Out actions that include both legacy and new standard actions.' },
+      { cat: 'breaking', title: 'Microsoft SQL Server Driver Change', desc: 'SAS Visual Investigator now uses the Microsoft JDBC driver for SQL Server (previously Progress DataDirect JDBC). Significant changes to the Additional URL parameters field for SQL Server data stores. Manual updates are required.' },
+      { cat: 'new', title: 'Manage and Perform Saved Searches Capability', desc: 'The new Manage and perform saved searches in Visual Investigator capability enables users to manage and perform their saved searches.' },
+      { cat: 'enhancement', title: 'Configuration Export and Import Improvements', desc: 'Manage export/import processing via sas-svi-transport configuration in SAS Environment Manager. Configure import threads, max wait times, export retry settings, and the option to notify signed-in users of configuration imports.' },
+      { cat: 'new', title: 'Primary Key Indicator', desc: 'Data Hub service now sets a primaryKeyUserSelected indicator to help the Scenario Administration service determine whether the primary key matches the database schema or was user-selected.' },
+      { cat: 'new', title: 'Prevent User Sorting and Filtering', desc: 'Administrators can prevent SAS Visual Investigator users from sorting and filtering objects in the Child-Object Viewer, Related Objects control, and Relationships control.' },
+      { cat: 'new', title: 'Term Facet Settings', desc: 'Depending on system configuration, users may enter and apply a text value to filter available objects using Term facets.' },
+      { cat: 'enhancement', title: 'Child-Object Viewer Conditional Options', desc: 'When configuring the Child-Object Viewer control, you can now apply conditions to the New, Delete, and Properties options.' },
+      { cat: 'change', title: 'Attachment Content Extraction Behavior Change', desc: 'As of SAS Visual Investigator 2025.03, content is no longer extracted to SAS Search even if sas.searchindex.scheduledEnabled is set to true. This property defaults to false.' },
+      { cat: 'enhancement', title: 'Data Hub Bulk Batching of Indexer Requests', desc: 'The Data Hub/bulk API endpoint now sends batches of requests to Indexer rather than individually when bulk adding documents, improving performance and preventing Indexer congestion.' },
+      { cat: 'new', title: 'New Welcome to SAS Viya Page', desc: 'A new Welcome to SAS Viya page lets you access demos, learn about SAS Viya platform applications, and change global settings. Appears at sign-in unless Initial view setting is configured.' },
+      { cat: 'deprecation', title: 'Deprecation of Network Analytics', desc: 'The planned end-of-life date for Network Analytics is SAS Visual Investigator 2025.03. The /svi-network-analytics/centrality endpoint will migrate to /svi-sand/centrality.' },
+      { cat: 'change', title: 'Root URL Change to SASLanding/', desc: 'The root URL for the SAS Viya platform now routes users to https://prod.example.com/SASLanding/ by default (previously /SASDrive/).' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improved reporting of database errors in Job Monitor.' },
+    ]
+  },
+  {
+    version: 'LTS 2025.09', label: 'LTS 2025.09 (November 2025)', month: 'November 2025', sortKey: 2025115,
+    items: [
+      { cat: 'removal', title: 'Removal of Print Templates', desc: 'Print templates were deprecated in SAS Visual Investigator 2023.09 and have now been removed. SAS recommends using Document Generation functionality for more flexibility, reusability, and better performance.' },
+      { cat: 'removal', title: 'Feature Service Removed', desc: 'The Feature service is no longer included in SAS Visual Investigator. Job Monitoring and User Management endpoints are accessible through the SAS Visual Investigator API. Entity Level Security is now through Data Hub services.' },
+      { cat: 'breaking', title: 'IBM DB2 JDBC Driver Change', desc: 'SAS Visual Investigator now uses the IBM Data Server driver for DB2 connections (previously Progress DataDirect JDBC). Manual updates required to the Additional URL parameters field for IBM DB2 data stores.' },
+      { cat: 'change', title: 'Child Entities as the Data Source for a Flow (Future Enforcement)', desc: 'From SAS Visual Investigator 2026.04, the Scenario Administration service will enforce the rule restricting child entities (including context records and entity scorecards) from being used as a data source in a flow. Review and update your flow configurations now.' },
+      { cat: 'new', title: 'Control Thousands Group Separator Visibility', desc: 'You can now control the display of locale-specific thousands group separators at field level and at page level for all numeric data types (Double, Float, Integer, Long, Numeric, Small Integer).' },
+      { cat: 'enhancement', title: 'Network Control Enhancements', desc: 'Administrators can configure which node types and link types are displayed in network diagrams. Users can edit diagrams added to workspaces to show additional node and link types.' },
+      { cat: 'enhancement', title: 'Image Upload Enhancements', desc: 'The Image control now displays a preview of uploaded images with properties. The Image Carousel control enables uploading multiple images and removing images prior to upload.' },
+      { cat: 'new', title: 'New Activities Report Options Available', desc: 'New Action values Any Export Table and Any Download File are available for aggregated queries that include both legacy and new standard actions.' },
+      { cat: 'enhancement', title: 'Solution Extension Code Refresh', desc: 'SAS Visual Investigator now ensures the most recent version of a solution extension is executed at application load, rather than assuming the locally cached version is current.' },
+      { cat: 'new', title: 'Multiple Home Pages', desc: 'You can now create multiple Home pages with different controls suitable for different users. Users select the Home page that best meets their needs. Access is restricted by groups.' },
+      { cat: 'new', title: 'Vector Maps', desc: 'You can now configure multiple map types including raster-based and vector-based maps to display geographic information, with configurable feature layers and points of interest.' },
+      { cat: 'new', title: 'Oracle Materialized Views Available', desc: 'SAS Visual Investigator now supports Oracle materialized views in external databases for configuring external entities, relationships, and transactions within SAS Visual Investigator.' },
+      { cat: 'enhancement', title: 'Refreshed SAS Viya Themes', desc: 'Themes refreshed with improved focus indicator visibility, updated Dark theme for low-light experience, new graph palette, updated High Contrast theme, redesigned UI elements (buttons, input fields, tiles), new typeface, and refreshed color palette.' },
+      { cat: 'new', title: 'Programmatically Set Relationship Properties Fields to Read-Only and Hidden', desc: 'As an administrator, you can now create field mappings from suggested objects to relationship fields programmatically.' },
+      { cat: 'new', title: 'Export and Import Configuration Changes', desc: 'Export and import configuration options are now available from the navigation bar menu in the SAS Visual Investigator Manage Investigate and Search interface.' },
+      { cat: 'change', title: 'Banner Restyle', desc: 'The banner has been updated to match other SAS Viya products. Right-clicking an application in the Applications menu now pins it to favorites at the top of the list.' },
+      { cat: 'enhancement', title: 'File Name Length Increase', desc: 'The file name length has been increased from 100 characters to 255 characters when attaching a file to an object.' },
+      { cat: 'new', title: 'Providing User Credentials to Solution Extensions', desc: 'When creating solution extensions upload packages, you can now use your authentication token rather than entering a user name and password.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Activity descriptions are now English-only (no longer localized); migration note requiring Visual Investigator 10.8 Hot Fix 11 for SAS Viya 4 migration to 2025.03+; global variable for passing values between document template blocks; up to 1,000 characters in image description fields.' },
+    ]
+  },
+];
+
+const stableReleases = [
+  {
+    version: '2022.1.3', label: '2022.1.3 (July 2022)', month: 'July 2022', sortKey: 2022070,
+    items: [
+      { cat: 'removal', title: 'Removal of File Import and Database Import', desc: 'The file and database import feature has been removed from SAS Visual Investigator.' },
+      { cat: 'breaking', title: 'Changes to CORS Settings for SAS Mobile Investigator', desc: 'Security improvements require updating CORS settings for any Android devices connecting to SAS Mobile Investigator.' },
+      { cat: 'change', title: 'Changes to Application Themes', desc: 'The Inspire theme has been removed. The Illuminate theme is renamed to Light. The Ignite theme is renamed to Dark.' },
+      { cat: 'new', title: 'SAS Mobile Investigator Now Included in Every Deployment', desc: 'SAS Mobile Investigator is now available in every deployment of SAS Visual Investigator and is no longer licensed separately.' },
+      { cat: 'new', title: 'Activities Reports Replace Audit Reports', desc: 'Users can access SAS Visual Investigator activities from the Reports page. New capabilities control which users can view user activity reports.' },
+      { cat: 'new', title: 'Users and Administrators Can Assign a Workflow Task to Others', desc: 'Investigators and administrators can now assign a workflow task to another user.' },
+      { cat: 'new', title: 'Define Indexer Partition Tuning Settings in the Administration Interface', desc: 'Administrators can tune indexer performance by defining indexer partition tuning settings in the Manage Investigate and Search interface.' },
+      { cat: 'enhancement', title: 'Incremental Indexing Performance', desc: 'Incremental Indexing now uses cursor-based queries to page through records, improving performance.' },
+      { cat: 'enhancement', title: 'Improved User Interface When Viewing Transactions in Network Diagrams', desc: 'The network diagram user interface has been improved for working with social links and transaction links.' },
+      { cat: 'new', title: 'Delete Objects in SAS Mobile Investigator', desc: 'Administrators can now enable users to delete objects in SAS Mobile Investigator.' },
+      { cat: 'new', title: 'Get Directions from Current Location', desc: 'Administrators can include the Directions button on Map controls for SAS Mobile Investigator.' },
+      { cat: 'new', title: 'New Hyperlink Control in Mobile Pages', desc: 'Administrators can now add Hyperlink controls to mobile pages.' },
+      { cat: 'new', title: 'New Placeholder Type in Mobile Home Page Searches', desc: 'Administrators can now add list placeholders to a mobile Home page search.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'SAS Mobile Investigator: Now button configurability on Date-Time control; workflow tasks display avatar or initials; improved notification emails with http/https identification.' },
+    ]
+  },
+  {
+    version: '2022.1.4', label: '2022.1.4 (August 2022)', month: 'August 2022', sortKey: 2022080,
+    items: [
+      { cat: 'new', title: 'Recently Viewed Objects in SAS Mobile Investigator', desc: 'In SAS Mobile Investigator, users can now tap Recently Viewed to display their ten most recently viewed objects.' },
+      { cat: 'new', title: 'Performing Bulk Operations for Relationship Links', desc: 'Using the Data Hub REST API, you can now create or update relationship links as a bulk operation.' },
+    ]
+  },
+  {
+    version: '2022.09', label: '2022.09 (September 2022)', month: 'September 2022', sortKey: 2022090,
+    items: [
+      { cat: 'new', title: 'Save the REST API Response Body as a JSON Data Type', desc: 'Administrators can select to save the REST API response body in a workflow variable of JSON data type for use in script tasks.' },
+      { cat: 'new', title: 'Capture the Creator of an Entity Instance', desc: 'Investigators can capture the user who creates an entity instance object, to use later in the workflow process.' },
+      { cat: 'new', title: 'Support for Segmentation in DATA Step Scenarios', desc: 'You can now use segments in DATA step scenarios.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improved indexer partitioning and fetching performance for MySQL and other databases; improved job reporting for halted Indexer jobs; incremental indexing metrics now collected and displayed; pinned slide-out panes are now adjustable in size.' },
+    ]
+  },
+  {
+    version: '2022.10', label: '2022.10 (October 2022)', month: 'October 2022', sortKey: 2022100,
+    items: [
+      { cat: 'new', title: 'Compression for Mobile Images', desc: 'When uploading an image to SAS Mobile Investigator, users can choose to resize the image (Original, Small, Medium, Large).' },
+      { cat: 'new', title: 'Editor Window for Scenario Expressions', desc: 'Scenario designers can use a new Expression window to create expressions, enabling selection of valid fields for inclusion in scenario expressions.' },
+      { cat: 'new', title: 'Ability to Cancel a Scenario Administration Service Job', desc: 'Administrators can use a REST call to cancel a running job started by the Scenario Administration service.' },
+      { cat: 'new', title: 'Ability to Retain Flow Source Data in CAS', desc: 'Large flow source data can now be left loaded in CAS for future flow version runs, saving time and increasing efficiency.' },
+    ]
+  },
+  {
+    version: '2022.11', label: '2022.11 (November 2022)', month: 'November 2022', sortKey: 2022110,
+    items: [
+      { cat: 'new', title: 'Add Multiple Files and Links as Attachments', desc: 'SAS Visual Investigator users can now add multiple files as attachments and link to documents in external document repositories.' },
+      { cat: 'new', title: 'View Linked Attachments in SAS Mobile Investigator', desc: 'SAS Mobile Investigator users can now view attachments stored in external document repositories.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improvements to the SAS Visual Investigator Map control and Timeline control.' },
+    ]
+  },
+  {
+    version: '2022.12', label: '2022.12 (December 2022)', month: 'December 2022', sortKey: 2022120,
+    items: [
+      { cat: 'new', title: 'Support for Azure SQL Databases', desc: 'Administrators can connect to external data stores hosted on Azure SQL Database and Azure SQL Managed Instance.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Configurable max capacity of Recently Viewed Objects list; users can remove objects from or add to workspace from the Recently Viewed list; Recently Viewed list persists across sessions; ability to disable SAS Mobile Investigator page event hooks.' },
+    ]
+  },
+  {
+    version: '2023.01', label: '2023.01 (January 2023)', month: 'January 2023', sortKey: 2023010,
+    items: [
+      { cat: 'enhancement', title: 'Recently Viewed Control Enhancements', desc: 'Users can now better manage the Recently Viewed control: Clear all, clear selected object, or add to workspace by right-clicking.' },
+    ]
+  },
+  {
+    version: '2023.02', label: '2023.02 (February 2023)', month: 'February 2023', sortKey: 2023020,
+    items: [
+      { cat: 'removal', title: 'Removal of Entity Resolution', desc: 'The native entity resolution feature has been removed from SAS Visual Investigator. Entity resolution and element UI items are now gone. SAS recommends using RTENG or SAS Data Management.' },
+      { cat: 'new', title: 'Multiple Image Upload in SAS Mobile Investigator', desc: 'Users can now upload multiple images in a single action in SAS Mobile Investigator.' },
+      { cat: 'new', title: 'Sort Search Results by Oldest First', desc: 'Users can now sort search results by Date created (oldest first) and Date created (newest first).' },
+    ]
+  },
+  {
+    version: '2023.03', label: '2023.03 (March 2023)', month: 'March 2023', sortKey: 2023030,
+    items: [
+      { cat: 'new', title: 'System Diagram', desc: 'Administrative users can now view a diagram displaying all relationships between entities, child entities, reference data, relationships, and transactions across the entire SAS Visual Investigator implementation.' },
+      { cat: 'new', title: 'New Column in the Flows Tab Table', desc: 'A Versioned column has been added to the Flows tab on the Alerts page to quickly determine whether a flow has one or more published versions.' },
+      { cat: 'new', title: 'New Column in the Scenario Test Results Tab Records Table', desc: 'A Triggering Records IDs column has been added to the Records table on the scenario Test Results tab.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Administrators can now select multiple workflows on the Active Workflows tab and perform tasks in bulk.' },
+    ]
+  },
+  {
+    version: '2023.04', label: '2023.04 (April 2023)', month: 'April 2023', sortKey: 2023040,
+    items: [
+      { cat: 'new', title: 'Filter by Multiple Entities within My Tasks and the Tasks Page', desc: 'You can now filter on multiple entities from the Entity Type and Workflow column headings of your associated tasks and from the My Tasks component of the Home page.' },
+    ]
+  },
+  {
+    version: '2023.05', label: '2023.05 (May 2023)', month: 'May 2023', sortKey: 2023050,
+    items: [
+      { cat: 'new', title: 'New DATA Step Scenario Macro Call', desc: 'Include the %NON_EVENT macro call in your DATA step code to see non-fired events in DATA step scenario test results.' },
+      { cat: 'new', title: 'CSV Index Analyzer', desc: 'A custom analyzer that enables accurate and case-insensitive searching on object field values that contain commas.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Collapsible Group Box layouts in SAS Mobile Investigator configure to appear closed; task claiming no longer required before completion; navigation bar tab customization.' },
+    ]
+  },
+  {
+    version: '2023.06', label: '2023.06 (June 2023)', month: 'June 2023', sortKey: 2023060,
+    items: [
+      { cat: 'change', title: 'Network Diagram Properties', desc: 'The Calculate link counts option is no longer selected by default, resulting in improved performance of network diagrams.' },
+      { cat: 'enhancement', title: 'Character Length Increased', desc: 'The character length limit has been increased to 255 characters for labels and descriptions.' },
+      { cat: 'enhancement', title: 'Object Load Performance', desc: 'Performance improvements have been made when loading objects containing large numbers of relationships.' },
+    ]
+  },
+  {
+    version: '2023.07', label: '2023.07 (July 2023)', month: 'July 2023', sortKey: 2023070,
+    items: [
+      { cat: 'new', title: 'Disabled Condition in Page Builder', desc: 'When designing pages in Page Builder, you can now set specific controls to be Disabled, in addition to Hidden, Read-only, and Required.' },
+      { cat: 'new', title: 'Select Default Search View', desc: 'You can now select the default view for displaying search results.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Bulk claim/release of multiple tasks from a grid; Back to Search navigation after viewing search results.' },
+    ]
+  },
+  {
+    version: '2023.08', label: '2023.08 (August 2023)', month: 'August 2023', sortKey: 2023080,
+    items: [
+      { cat: 'new', title: 'Filter Preconfigured Search Results', desc: 'SAS Visual Investigator users can now filter information returned by preconfigured searches.' },
+      { cat: 'new', title: 'New Desktop Properties', desc: 'You can now set the Default Results View and Default Workspace View for all SAS Visual Investigator users. You can also disable solution applications and extensions.' },
+      { cat: 'new', title: 'Select Default Workspace View Override', desc: 'SAS Visual Investigator users can now override the Default Workspace View.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'In SAS Mobile Investigator, image controls are now available when your device is offline.' },
+    ]
+  },
+  {
+    version: '2023.09', label: '2023.09 (September 2023)', month: 'September 2023', sortKey: 2023090,
+    items: [
+      { cat: 'new', title: 'Document Generation', desc: 'SAS Visual Investigator\'s next generation printing functionality. Document templates are built from reusable blocks, can include data from related objects, and outputs can include attachments.' },
+      { cat: 'deprecation', title: 'Deprecation of Print Templates', desc: 'Print templates are deprecated starting in SAS Visual Investigator 2023.09. The end-of-life date is SAS Visual Investigator 2025.09 LTS.' },
+      { cat: 'new', title: 'Migration from SAS Viya 4 to SAS Viya 4', desc: 'Full-system and tenant migration are now available when migrating SAS Visual Investigator from one SAS Viya 4 deployment to another.' },
+      { cat: 'new', title: 'Ability to Save Objects as Drafts in SAS Mobile Investigator', desc: 'When creating a new object using SAS Mobile Investigator, users can save the object locally to their device for later review, upload, or deletion.' },
+    ]
+  },
+  {
+    version: '2023.10', label: '2023.10 (October 2023)', month: 'October 2023', sortKey: 2023100,
+    items: [
+      { cat: 'new', title: 'Data Masking', desc: 'Administrators can configure SAS Visual Investigator to mask the contents of fields to hide sensitive information from unauthorized users, with configurable group access.' },
+      { cat: 'new', title: 'Radio Button Group Control', desc: 'A new radio button group control enables data selection and input with fewer clicks. Supports single lists, reference data hierarchy lists, and process enforcement.' },
+      { cat: 'new', title: 'Create Heterogeneous Links in SAS Visual Investigator', desc: 'Administrators can enable the creation of heterogeneous links when using the Relate To or Relationships toolbar buttons.' },
+      { cat: 'new', title: 'Disabled Controls in SAS Mobile Investigator', desc: 'When designing mobile pages in Page Builder, you can now set specific controls to be Disabled.' },
+      { cat: 'new', title: 'Migration from SAS Viya 3.5 to SAS Viya 4', desc: 'Non-multi-tenant SAS Visual Investigator deployments on SAS Viya 3.5 can now be migrated to SAS Viya 4 (requires Release 10.8 Hot Fix 7 or later).' },
+      { cat: 'breaking', title: 'Withdrawal of Support for Application Multi-Tenancy', desc: 'Support for application multi-tenancy for SAS Viya platform is currently suspended. Customers are encouraged to deploy into more than one namespace on the same Kubernetes cluster.' },
+      { cat: 'enhancement', title: 'Object Edit Performance', desc: 'When editing an object, only updated fields are now sent to the server instead of all fields, improving system performance.' },
+    ]
+  },
+  {
+    version: '2023.11', label: '2023.11 (November 2023)', month: 'November 2023', sortKey: 2023110,
+    items: [
+      { cat: 'new', title: 'Additional Search Capability Added', desc: 'The Perform free text searches in Visual Investigator capability can be assigned to selected user groups to hide the free text search option, encouraging use of form searches.' },
+      { cat: 'enhancement', title: 'Ability to Re-Enable Print Templates', desc: 'Deprecated print templates are disabled by default but can be re-enabled in SAS Environment Manager if needed.' },
+      { cat: 'new', title: 'API Option to Restrict the Indexing of Associated Relationships', desc: 'Using the Data Hub REST API, when indexing specific entities, you can now choose whether to also index related objects, relationships, transactions, and heterogeneous links.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Attachments window now shows time in addition to date; related object blocks in document templates now support relationship-linked objects; new relationship templating function for custom HTML documents.' },
+    ]
+  },
+  {
+    version: '2023.12', label: '2023.12 (December 2023)', month: 'December 2023', sortKey: 2023120,
+    items: [
+      { cat: 'new', title: 'Relationship Blocks in Document Templates', desc: 'You can now add Relationship blocks to document templates to include information about the relationship between two objects.' },
+      { cat: 'new', title: 'System Fields on Child Objects', desc: 'You can now add system fields (Created By, Date-Time Created, Last Modified By, Last Modified Date-Time, Version) to child objects.' },
+      { cat: 'enhancement', title: 'Updates to the Scenario Administration Service', desc: 'Improved cleanup of database tables after failed flow deployments (requires new vsd_job_id column); CREATE and DROP permissions no longer required for replication tables; external replication performance improvements.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Administrators can specify a category for images displayed in PDF form blocks and child PDF form blocks in generated documents.' },
+    ]
+  },
+  {
+    version: '2024.01', label: '2024.01 (January 2024)', month: 'January 2024', sortKey: 2024010,
+    items: [
+      { cat: 'new', title: 'Home Page Form Search', desc: 'The Form Search control now enables easier creation of advanced form searches, including date range and numerical range searches, with normal and advanced mode.' },
+      { cat: 'new', title: 'Score Display Control', desc: 'The Score Display control makes it easy to understand the context of a numeric value. Administrators configure the display type (Gauge, Key Level, or Bar), levels, and thresholds.' },
+      { cat: 'enhancement', title: 'Enhancements to Attachments in SAS Mobile Investigator', desc: 'You can now add attachments to objects when offline and add/remove attachments from locally saved draft objects.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Users and administrators can now assign multiple tasks in bulk.' },
+    ]
+  },
+  {
+    version: '2024.02', label: '2024.02 (February 2024)', month: 'February 2024', sortKey: 2024020,
+    items: [
+      { cat: 'new', title: 'Conditional Blocks in Document Generation', desc: 'Administrators can now specify conditions that must be met or not met before a block is included in a generated document.' },
+      { cat: 'new', title: 'Identifying Triggering Records on an External Replication Table', desc: 'You can now identify triggering records on an external replication table, useful when the number exceeds what is flagged by the Alerts service.' },
+      { cat: 'new', title: 'Specify Returned Fields in an API Request', desc: 'When creating solution extensions, you can now specify the fields returned as part of the REST call, for map/network visualizations and lookups.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Administrators can enable translations based on user\'s browser language; SAS Visual Investigator pages now use SAS Charts; ability to re-index a single relationship.' },
+    ]
+  },
+  {
+    version: '2024.03', label: '2024.03 (March 2024)', month: 'March 2024', sortKey: 2024030,
+    items: [
+      { cat: 'new', title: 'Relationship Searches', desc: 'Relationship searches enable discovery of unknown relationships between objects. Results are displayed as a network diagram with detailed query refinement capabilities.' },
+      { cat: 'new', title: 'SAS Mobile Investigator Demo Mode', desc: 'Demo mode enables exploring SAS Mobile Investigator functionality without signing in to a server using sample data.' },
+    ]
+  },
+  {
+    version: '2024.04', label: '2024.04 (April 2024)', month: 'April 2024', sortKey: 2024040,
+    items: [
+      { cat: 'new', title: 'Saved Searches', desc: 'SAS Visual Investigator users can save frequently executed searches or complex advanced searches to re-run at a later date. Favorites appear on the Search page.' },
+    ]
+  },
+  {
+    version: '2024.05', label: '2024.05 (May 2024)', month: 'May 2024', sortKey: 2024050,
+    items: [
+      { cat: 'enhancement', title: 'Relationship Search Expansion Limits', desc: 'Relationship searches now use separate limits for paths, related objects, and traversals. Expansion limits increased; exceeded-limit messages are now more descriptive.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improvements to relationship search performance when searching across large numbers of objects.' },
+    ]
+  },
+  {
+    version: '2024.06', label: '2024.06 (June 2024)', month: 'June 2024', sortKey: 2024060,
+    items: [
+      { cat: 'breaking', title: 'Planned Removal of System Table Storage for Context Records Replication', desc: 'The option to store replication records in a system table was deprecated in 2022 and removal is planned for late-2024. Convert to external table storage: upgrade to cadence 2024.02+, configure external replication table, and ensure vsd_triggering_txn_flg column exists.' },
+      { cat: 'new', title: 'Create Relationships Using Internal or External Bridge Tables', desc: 'Relationships between internal entities can now use external bridge tables, enabling administrators to manage relationships in an external database.' },
+      { cat: 'breaking', title: 'Cross-Origin Resource Sharing (CORS) Settings Changed', desc: 'The CORS settings required for SAS Mobile Investigator have changed and must be updated for proper connectivity.' },
+      { cat: 'enhancement', title: 'Job Monitor Cleanup', desc: 'Detailed documentation is now available for cleaning job-related data that accumulates and can slow Job Monitor performance.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Administrators can now define authorization permissions that check user and group operators against non-user and non-group fields (e.g., usernames stored in string fields).' },
+    ]
+  },
+  {
+    version: '2024.07', label: '2024.07 (July 2024)', month: 'July 2024', sortKey: 2024070,
+    items: [
+      { cat: 'new', title: 'SAS Mobile Investigator Available on Apple App Store', desc: 'You can now download SAS Mobile Investigator for Apple devices from the App Store.' },
+      { cat: 'breaking', title: 'Cross-Origin Resource Sharing Settings Changed', desc: 'The CORS settings required for SAS Mobile Investigator have changed and must be updated.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Administrators can specify that a relationship link property can be edited one time at creation while being read-only for subsequent updates; last-page jump hidden for results exceeding 100,000; enhanced reference data filtering in related objects grid, relationships grid, and child-object viewer.' },
+    ]
+  },
+  {
+    version: '2024.08', label: '2024.08 (August 2024)', month: 'August 2024', sortKey: 2024080,
+    items: [
+      { cat: 'new', title: 'SAS Mobile Investigator Available on Google Play Store', desc: 'You can now download SAS Mobile Investigator for Android devices from the Play Store.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Users can now specify the locale used for sorting data and formatting values such as dates, times, numbers, and currency.' },
+    ]
+  },
+  {
+    version: '2024.09', label: '2024.09 (September 2024)', month: 'September 2024', sortKey: 2024090,
+    items: [
+      { cat: 'new', title: 'Cancel Indexing Jobs', desc: 'You can now cancel indexing jobs that are Pending or Running to ensure subsequent jobs can be processed.' },
+      { cat: 'deprecation', title: 'Deprecation of Job Monitoring Endpoints', desc: 'The /svi-feature/jobMonitor endpoints are deprecated. Planned end-of-life is SAS Visual Investigator 2025.03. Endpoints will migrate to /SASVisualInvestigator/jobMonitor.' },
+      { cat: 'deprecation', title: 'Deprecation of Network Analytics', desc: 'Network Analytics endpoints have been incorporated into the Search and Discovery service. The centrality endpoint will be migrated.' },
+    ]
+  },
+  {
+    version: '2024.10', label: '2024.10 (October 2024)', month: 'October 2024', sortKey: 2024100,
+    items: [
+      { cat: 'breaking', title: 'Microsoft SQL Server Driver Change', desc: 'SAS Visual Investigator now uses the Microsoft JDBC driver for SQL Server (previously Progress DataDirect JDBC). Significant changes to the Additional URL parameters field. Manual updates required. Also: startedAt/endedAt renamed to startedTimeStamp/endedTimeStamp in job monitoring API.' },
+      { cat: 'change', title: 'Collection and Storage of Job Monitoring Data Migration', desc: 'Job monitoring data is being migrated from the Feature service to the SAS Visual Investigator service. Feature schema tables stop receiving new data from 2024.10. The root changes from /svi-feature to /SASVisualInvestigator. The startedAt and endedAt properties renamed to startedTimeStamp and endedTimeStamp.' },
+      { cat: 'new', title: 'New Welcome to SAS Viya Page', desc: 'A new Welcome to SAS Viya page lets you access demos, learn about SAS Viya platform applications, and change global settings.' },
+      { cat: 'deprecation', title: 'Deprecation of Network Analytics Announced', desc: 'The planned end-of-life date for Network Analytics is SAS Visual Investigator 2025.03. The /svi-network-analytics/centrality endpoint will migrate to /svi-sand/centrality.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Improved reporting of database errors in Job Monitor.' },
+      { cat: 'change', title: 'Root URL Change to SASLanding/', desc: 'The root URL now routes users to /SASLanding/ by default (previously /SASDrive/).' },
+    ]
+  },
+  {
+    version: '2024.11', label: '2024.11 (November 2024)', month: 'November 2024', sortKey: 2024110,
+    items: [
+      { cat: 'new', title: 'Primary Key Indicator', desc: 'Data Hub service now sets a primaryKeyUserSelected indicator to help the Scenario Administration service determine whether the primary key matches the database schema or was user-selected.' },
+    ]
+  },
+  {
+    version: '2024.12', label: '2024.12 (December 2024)', month: 'December 2024', sortKey: 2024120,
+    items: [
+      { cat: 'deprecation', title: 'SAS Drive Is Now Deprecated', desc: 'The SAS Drive application is deprecated and disabled by default starting in this release. Functionality is now on the Content page in SAS Environment Manager. Official retirement in the 2026.04 release.' },
+      { cat: 'new', title: 'Manage and Perform Saved Searches Capability', desc: 'The new Manage and perform saved searches in Visual Investigator capability enables users to manage and perform their saved searches.' },
+    ]
+  },
+  {
+    version: '2025.02', label: '2025.02 (February 2025)', month: 'February 2025', sortKey: 2025020,
+    items: [
+      { cat: 'enhancement', title: 'Configuration Export and Import Improvements', desc: 'Manage export/import processing via sas-svi-transport configuration. Configure import threads, max wait times, export retry settings, and option to notify signed-in users of configuration imports.' },
+    ]
+  },
+  {
+    version: '2025.03', label: '2025.03 (March 2025)', month: 'March 2025', sortKey: 2025030,
+    items: [
+      { cat: 'breaking', title: 'User Management and Entity-Level Security Endpoint Changes', desc: 'The User Management and Entity-Level Security endpoints have been moved from the Feature service to the SAS Visual Investigator and Data Hub services respectively. Only the root of the endpoints changes.' },
+      { cat: 'deprecation', title: 'Feature Service Job Monitoring Data Storage Now Deprecated', desc: 'The feature schema tables for job monitoring data are no longer maintained or accessible. Job monitoring data is now part of the SAS Visual Investigator service.' },
+      { cat: 'change', title: 'Enhancements to SAS Activities and SAS Visual Investigator Reporting', desc: 'SAS Visual Investigator now provides 24 standard actions in the Activities Search Query Builder. Login/logout queries simplified with Any Sign In and Any Sign Out actions.' },
+      { cat: 'new', title: 'Prevent User Sorting and Filtering', desc: 'Administrators can prevent users from sorting and filtering objects in the Child-Object Viewer, Related Objects control, and Relationships control.' },
+      { cat: 'new', title: 'Term Facet Settings', desc: 'Depending on system configuration, users may enter and apply a text value to filter available objects using Term facets.' },
+      { cat: 'enhancement', title: 'Child-Object Viewer Conditional Options', desc: 'When configuring the Child-Object Viewer control, you can now apply conditions to the New, Delete, and Properties options.' },
+      { cat: 'change', title: 'Attachment Content Extraction Behavior Change', desc: 'As of SAS Visual Investigator 2025.03, content is no longer extracted to SAS Search even if sas.searchindex.scheduledEnabled is true. This property defaults to false.' },
+      { cat: 'enhancement', title: 'Data Hub Bulk Batching of Indexer Requests', desc: 'The Data Hub/bulk API endpoint now sends batches of requests to Indexer rather than individually when bulk adding documents, improving performance.' },
+    ]
+  },
+  {
+    version: '2025.04', label: '2025.04 (April 2025)', month: 'April 2025', sortKey: 2025040,
+    items: [
+      { cat: 'breaking', title: 'IBM DB2 JDBC Driver Change', desc: 'SAS Visual Investigator now uses the IBM Data Server driver for DB2 connections (previously Progress DataDirect JDBC). Significant changes to the Additional URL parameters field for IBM DB2 data stores. Manual updates required.' },
+      { cat: 'change', title: 'Banner Restyle', desc: 'The banner has been updated to match other SAS Viya products. Right-clicking an application in the Applications menu now pins it to favorites.' },
+      { cat: 'enhancement', title: 'File Name Length Increase', desc: 'The file name length has been increased from 100 characters to 255 characters when attaching a file to an object.' },
+      { cat: 'new', title: 'Providing User Credentials to Solution Extensions', desc: 'When creating solution extensions upload packages, you can now use your authentication token rather than entering a user name and password.' },
+    ]
+  },
+  {
+    version: '2025.05', label: '2025.05 (May 2025)', month: 'May 2025', sortKey: 2025050,
+    items: [
+      { cat: 'new', title: 'Programmatically Set Relationship Properties Fields to Read-Only and Hidden', desc: 'As an administrator, you can now create field mappings from suggested objects to relationship fields programmatically.' },
+      { cat: 'new', title: 'Export and Import Configuration Changes', desc: 'Export and import configuration options are now available from the navigation bar menu in the SAS Visual Investigator Manage Investigate and Search interface.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'SAS Visual Investigator now allows up to 1,000 characters in image description fields.' },
+    ]
+  },
+  {
+    version: '2025.06', label: '2025.06 (June 2025)', month: 'June 2025', sortKey: 2025060,
+    items: [
+      { cat: 'removal', title: 'Feature Service Removed', desc: 'The Feature service is no longer included in SAS Visual Investigator. Job Monitoring and User Management endpoints are now in the SAS Visual Investigator API. Entity Level Security is through Data Hub services.' },
+      { cat: 'enhancement', title: 'Refreshed SAS Viya Themes', desc: 'Themes refreshed with improved focus indicators, updated Dark theme, new graph palette, updated High Contrast theme, redesigned UI elements (buttons, input fields, tiles), new typeface, and refreshed color palette.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'The global variable now provides a way to pass values programmatically between different template blocks when generating documents.' },
+    ]
+  },
+  {
+    version: '2025.07', label: '2025.07 (July 2025)', month: 'July 2025', sortKey: 2025070,
+    items: [
+      { cat: 'new', title: 'Multiple Home Pages', desc: 'You can now create multiple Home pages with different controls suitable for different users. Users select the Home page that best meets their needs. Access is restricted by groups.' },
+      { cat: 'new', title: 'Vector Maps', desc: 'You can now configure multiple map types including raster-based and vector-based maps to display geographic information, with configurable feature layers and points of interest.' },
+      { cat: 'new', title: 'Oracle Materialized Views Available', desc: 'SAS Visual Investigator now supports Oracle materialized views in external databases for configuring external entities, relationships, and transactions.' },
+    ]
+  },
+  {
+    version: '2025.08', label: '2025.08 (August 2025)', month: 'August 2025', sortKey: 2025080,
+    items: [
+      { cat: 'enhancement', title: 'Network Control Enhancements', desc: 'Administrators can configure which node types and link types are displayed in network diagrams. Users can edit diagrams in workspaces to show additional node and link types.' },
+      { cat: 'enhancement', title: 'Image Upload Enhancements', desc: 'The Image control displays a preview of uploaded images with properties. The Image Carousel control enables uploading multiple images and removing images prior to upload.' },
+      { cat: 'new', title: 'New Activities Report Options Available', desc: 'New Action values Any Export Table and Any Download File are available for aggregated activities queries.' },
+      { cat: 'enhancement', title: 'Solution Extension Code Refresh', desc: 'SAS Visual Investigator now ensures the most recent version of a solution extension is executed at application load.' },
+    ]
+  },
+  {
+    version: '2025.09', label: '2025.09 (September 2025)', month: 'September 2025', sortKey: 2025090,
+    items: [
+      { cat: 'removal', title: 'Removal of Print Templates', desc: 'Print templates were deprecated in SAS Visual Investigator 2023.09 and have now been removed. SAS recommends using Document Generation.' },
+      { cat: 'change', title: 'Child Entities as the Data Source for a Flow (Future Enforcement)', desc: 'From SAS Visual Investigator 2026.04, the Scenario Administration service will enforce the rule restricting child entities from being used as a data source in a flow. Review your flow configurations now.' },
+      { cat: 'new', title: 'Control Thousands Group Separator Visibility', desc: 'You can now control the display of locale-specific thousands group separators at field level and at page level for all numeric data types.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Activity descriptions are now English-only (no longer localized); migration to SAS Viya 4 requires Visual Investigator 10.8 Hot Fix 11 and migration target of 2025.03 or later.' },
+    ]
+  },
+  {
+    version: '2025.10', label: '2025.10 (October 2025)', month: 'October 2025', sortKey: 2025100,
+    items: [
+      { cat: 'breaking', title: 'Document Generation and HTML Fields Behavior Change', desc: 'To render a field value as HTML in generated documents, the field must now be configured as Contains HTML. Previously, HTML content was rendered regardless of this setting. HTML tags are now displayed as text if Contains HTML is not configured.' },
+      { cat: 'enhancement', title: 'Network Diagram Enhancements', desc: 'Nodes and links can now be selected by holding Ctrl and clicking. Double-clicking nodes opens the object. A pop-up menu enables adding nodes to insights and workspaces.' },
+      { cat: 'new', title: 'Indexer Job Enhancements', desc: 'Indexing jobs can now be requested through the Jobs and Flows feature, enabling use of SAS Viya job scheduling capabilities. Note: Submitting indexer job requests directly to the svi-datahub service will be deprecated in a future release.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'String and numeric primary key fields can now be used when creating filter facets; group membership operators on entity-level security conditions supported for external entity types; What\'s new accessible from the user profile icon.' },
+    ]
+  },
+  {
+    version: '2025.11', label: '2025.11 (November 2025)', month: 'November 2025', sortKey: 2025110,
+    items: [
+      { cat: 'breaking', title: 'Oracle JDBC Driver Change', desc: 'SAS Visual Investigator now uses the Oracle driver for Oracle server connections (previously Progress DataDirect JDBC). Significant changes to the Additional URL parameters field for Oracle data stores. Manual updates required.' },
+      { cat: 'new', title: 'Alert Blocks in Document Templates', desc: 'You can now add Alert blocks to document templates for the Alert entity, enabling generated documents to include alert information and related scenario-fired event data.' },
+      { cat: 'new', title: 'Prevent Multiple Users Editing Configuration Files', desc: 'When a user attempts to edit and save a configuration file being edited by another user, they now receive a conflict message. Applies to page templates (prompt to save with different name), and all other config files (error message). Covers page templates, contexts, reference lists, transactions config, data store config, and detail view paging config.' },
+      { cat: 'enhancement', title: 'General Enhancements', desc: 'Keyboard Shortcuts window now correctly displays keyboard shortcuts as read-only; server and browser locale information now available in the About window.' },
+    ]
+  },
+  {
+    version: '2025.12', label: '2025.12 (December 2025)', month: 'December 2025', sortKey: 2025120,
+    items: [
+      { cat: 'breaking', title: 'Configuration Changes Might Cause Rolling Restarts', desc: 'Making a configuration change in SAS Visual Investigator might now trigger a rolling restart of the service. This is a behavior change from previous versions and could affect long-running jobs if a configuration change is made while a job is running.' },
+      { cat: 'breaking', title: 'Planned Removal of System Table Storage for Context Records Replication (Updated)', desc: 'The option to store replication records in a system table was deprecated in 2022. The removal of this feature is now planned for 2026.03 (updated from late-2024). Convert to external table storage as soon as possible.' },
+      { cat: 'new', title: 'Migration from SAS Viya 3.5 to SAS Viya 4 (Multi-Tenant)', desc: 'Full-system migration from SAS Viya 3.5 multi-tenant systems to non-multi-tenant SAS Viya 4 systems (with multiple namespaces) is now supported.' },
+      { cat: 'new', title: 'New Events Page', desc: 'The new Events page enables investigators to view and work on scenario-fired events quickly and easily, with bulk assign productivity ratings for simplified assessments.' },
+      { cat: 'new', title: 'Set the Alerting Events Batch Size', desc: 'The alerting events batch size can now be configured. The default is 500 events. If jobs are not running to completion, you can lower this value.' },
+    ]
+  },
+  {
+    version: '2026.01', label: '2026.01 (January 2026)', month: 'January 2026', sortKey: 2026010,
+    items: [
+      { cat: 'new', title: 'SAS Viya Copilot for SAS Visual Investigator', desc: 'SAS Viya Copilot uses LLMs with access to official SAS documentation for SAS Visual Investigator to provide users with intuitive natural language interaction. Must be enabled by a SAS administrator.' },
+      { cat: 'new', title: 'Platform Notifications', desc: 'SAS Visual Investigator now enables notification messages from events. What triggers a notification, what is displayed, and how often the system checks for new notifications varies by product.' },
+      { cat: 'enhancement', title: 'Data Hub Performance Improvements', desc: 'Data Hub\'s /bulk endpoint indexing has been optimized for consistent performance for both new object creation and object updates. Creating new objects is now around 95% faster than in previous versions.' },
+    ]
+  },
+  {
+    version: '2026.02', label: '2026.02 (February 2026)', month: 'February 2026', sortKey: 2026020,
+    items: [
+      { cat: 'new', title: 'Time Slider on Entity Network Diagrams', desc: 'You can now enable the time slider option for network diagrams included on entities, enabling users to view time-based events without adding an entity to a workspace or insight.' },
+      { cat: 'new', title: 'SAS Viya Copilot Pane Enhancements (Preview)', desc: 'The SAS Viya Copilot pane provides a conversational interface where users can use natural language to interact with SAS Visual Investigator: search, view, interact with data and objects, and retrieve information from product documentation.' },
+      { cat: 'new', title: 'AI-Generated Image Descriptions (Preview)', desc: 'Generative AI suggests descriptions for images displayed in the Image control. This is a preview feature.' },
+      { cat: 'new', title: 'Assisted Search (Preview)', desc: 'Assisted search enables users to use natural language when searching SAS Visual Investigator data. This is a preview feature.' },
+      { cat: 'new', title: 'Generated Text Control (Preview)', desc: 'This control uses generative AI to create text based on a configured prompt. Text can be generated automatically or on demand, and can be made editable by users. This is a preview feature.' },
+    ]
+  },
+];
+
+// ─── Documentation URL map ──────────────────────────────
+const viDocUrls = {
+  'LTS 2022.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0hgr6ntf04yj1n1ezeonrb7gr8e.htm#p1wa4eem8gy0z2n1i3z69rgkjq2w',
+  'LTS 2023.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0hgr6ntf04yj1n1ezeonrb7gr8e.htm#n0qbl5e4xo6rbjn1x9s50ptc5hz9',
+  'LTS 2023.10': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1sd4hlleg33s5n1oct3uif1th72.htm',
+  'LTS 2024.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0w8xegqpd8dt9n12aauwaggfhyj.htm',
+  'LTS 2024.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n0u7vn02d3wwijn15pvb8jc5bck6.htm',
+  'LTS 2025.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/p09frekzybpq0xn12ckbyppgrnbt.htm',
+  'LTS 2025.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/p15pb3hbeyxqt9n0z8cbtola4iz6.htm',
+  '2022.1.3': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n15fdkb1a0svu9n18hgzg6f29f8c',
+  '2022.1.4': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n0a3h8gevd5d2jn1aid0ot3ivg5h',
+  '2022.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1fs2nylaw19l1n1lkepttsuh9fx',
+  '2022.10': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p02miedsktpjyhn1rqqcmqnscx0u',
+  '2022.11': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p0rmx3w8kqkfevn1ogzg4luwk1kn',
+  '2022.12': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1w5crry8h1it5n13q8y71586ffv',
+  '2023.01': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p082np1kqf0wg1n1hfscyzk5wif4',
+  '2023.02': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1nsmqnhrepp68n1m01ovv73nnjt',
+  '2023.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n0kprtvxqdsa44n1w5xayh1w1huo',
+  '2023.04': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1h0720lzmjy8on1h5jbthbg2k9f',
+  '2023.05': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n03jhfj0jqak2qn125wu72f756cg',
+  '2023.06': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n189sj5t6uuxdvn19msfnwd49zns',
+  '2023.07': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p0jgq9uj00dd4yn1fsphcuktz2g7',
+  '2023.08': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1d470lzer2kw4n1l33piqwgv3t2',
+  '2023.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p0aqq8si3502pcn1uhya4hxdq195',
+  '2023.10': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p14xljxtozt6m3n1r909t7lns5l3',
+  '2023.11': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1atmg9jolyt0cn18l1vwn3vi1i8',
+  '2023.12': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1bbsv80pupqurn170r5qx8g4ajt',
+  '2024.01': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1iaymvbwd04o5n19a8bedsq9mwh',
+  '2024.02': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p10p4t5mao5s52n182kkmp8vmo0n',
+  '2024.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n0oydyxje8txzqn1dkhk6hvwh0h2',
+  '2024.04': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p0d1o1q5058rtxn0z33rmib5n8zx',
+  '2024.05': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p0yqm5pwq6q1ken15ywr9luki8sd',
+  '2024.06': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1vkygozetazrtn1516vgf3nxlj6',
+  '2024.07': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1bm490pmnlzf2n17wo0kwmub593',
+  '2024.08': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p18ahgacjm460an1dwwd1skkbtcd',
+  '2024.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1dm0uu3dk9ai1n1kft1awqmtt2d',
+  '2024.10': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n10gyuala99p04n1pxhbkdshh37i',
+  '2024.11': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1fef094ple5eln1m2c0vzsydd3u',
+  '2024.12': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1vql7irxx1k3xn1h3ukw9r80nq8',
+  '2025.02': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1f8emhofy1huen1eo9dxzgy87mf',
+  '2025.03': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1gmxm763l6dtnn1fppaulu8ivz2',
+  '2025.04': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p0v7etswfa7icen1n7a20zz8mfhg',
+  '2025.05': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p1xbpmr0dminvvn1wzz69jxsphwv',
+  '2025.06': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n0kvyimos8gl8xn1qr75707uuawj',
+  '2025.07': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1f2nohu0lkayzn1n7c625ixi4i9',
+  '2025.08': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p14yuuq07w2xx0n1cecbw76mv7sy',
+  '2025.09': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1ewfftl3yi5t3n1glvzxbaz1zpq',
+  '2025.10': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#p00i0kqyb1dxben164z0re7h5jcr',
+  '2025.11': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n11km6tsdun6rfn1kk38525sztot.htm#n1fanubdq2vcs1n1xlqambt27qkc',
+  '2025.12': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/p0em49etsm06e4n1xvxtagwcagcx.htm',
+  '2026.01': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1ezc40fp0407wn1him4a6vwqtuj.htm',
+  '2026.02': 'https://go.documentation.sas.com/doc/en/vicdc/v_046/visgatorwn/n1j2zxpu5oy7phn1mgk2o4oz0f9a.htm',
+};
+
+// ─── State ─────────────────────────────────────────────
+let currentMode = 'both';
+let allReleases = [];
+
+function buildAll() {
+  const lts = ltsReleases.map(r => ({ ...r, type: 'lts' }));
+  const stable = stableReleases.map(r => ({ ...r, type: 'stable' }));
+  allReleases = [...lts, ...stable].sort((a, b) => a.sortKey - b.sortKey);
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-both').className = 'mode-btn' + (mode === 'both' ? ' active-both' : '');
+  document.getElementById('btn-lts').className = 'mode-btn' + (mode === 'lts' ? ' active-lts' : '');
+  document.getElementById('btn-stable').className = 'mode-btn' + (mode === 'stable' ? ' active-stable' : '');
+  rebuildDropdowns();
+}
+
+function rebuildDropdowns() {
+  const relevant = allReleases.filter(r => {
+    if (currentMode === 'lts') return r.type === 'lts';
+    if (currentMode === 'stable') return r.type === 'stable';
+    return true;
+  });
+  const fromSel = document.getElementById('fromSel');
+  const toSel = document.getElementById('toSel');
+  const fromVal = fromSel.value, toVal = toSel.value;
+  fromSel.innerHTML = '';
+  toSel.innerHTML = '';
+  relevant.forEach((r, i) => {
+    const fOpt = new Option(r.label, r.version);
+    const tOpt = new Option(r.label, r.version);
+    if (r.type === 'lts') { fOpt.style.fontWeight = 'bold'; tOpt.style.fontWeight = 'bold'; }
+    fromSel.appendChild(fOpt);
+    toSel.appendChild(tOpt);
+  });
+  // restore or set defaults
+  if (fromVal && [...fromSel.options].some(o => o.value === fromVal)) fromSel.value = fromVal;
+  else fromSel.selectedIndex = Math.max(0, fromSel.options.length - 3);
+  if (toVal && [...toSel.options].some(o => o.value === toVal)) toSel.value = toVal;
+  else toSel.selectedIndex = toSel.options.length - 1;
+  document.getElementById('results').innerHTML = '<div class="placeholder"><h3>Select a From and To release, then click Show Changes</h3><p>All changes between the two releases (inclusive of To) will be displayed.</p></div>';
+}
+
+function showChanges() {
+  const relevant = allReleases.filter(r => {
+    if (currentMode === 'lts') return r.type === 'lts';
+    if (currentMode === 'stable') return r.type === 'stable';
+    return true;
+  });
+  const fromVer = document.getElementById('fromSel').value;
+  const toVer = document.getElementById('toSel').value;
+  const fromIdx = relevant.findIndex(r => r.version === fromVer);
+  const toIdx = relevant.findIndex(r => r.version === toVer);
+  if (fromIdx === -1 || toIdx === -1 || fromIdx >= toIdx) {
+    document.getElementById('results').innerHTML = '<div class="placeholder"><h3>Please select a valid range</h3><p>The "From" release must be older than the "To" release.</p></div>';
+    return;
+  }
+  const slice = relevant.slice(fromIdx + 1, toIdx + 1);
+  renderResults(slice);
+}
+
+function renderResults(releases) {
+  // tally categories
+  const tally = { new: 0, enhancement: 0, breaking: 0, removal: 0, deprecation: 0, change: 0 };
+  releases.forEach(r => r.items.forEach(it => { if (tally[it.cat] !== undefined) tally[it.cat]++; }));
+  const totalRels = releases.length;
+  const ltsCount = releases.filter(r => r.type === 'lts').length;
+  const stableCount = releases.filter(r => r.type === 'stable').length;
+
+  let html = `<div class="summary-card">
+    <div class="summary-title">Summary: ${totalRels} release${totalRels !== 1 ? 's' : ''} shown (${ltsCount} LTS, ${stableCount} Stable)</div>
+    <div class="badge-row">
+      ${tally.new ? `<span class="badge badge-new">&#10022; New <span class="count">${tally.new}</span></span>` : ''}
+      ${tally.enhancement ? `<span class="badge badge-enhancement">&#9650; Enhancement <span class="count">${tally.enhancement}</span></span>` : ''}
+      ${tally.breaking ? `<span class="badge badge-breaking">&#9888; Breaking <span class="count">${tally.breaking}</span></span>` : ''}
+      ${tally.removal ? `<span class="badge badge-removal">&#128465; Removal <span class="count">${tally.removal}</span></span>` : ''}
+      ${tally.deprecation ? `<span class="badge badge-deprecation">&#8987; Deprecation <span class="count">${tally.deprecation}</span></span>` : ''}
+      ${tally.change ? `<span class="badge badge-change">&#8635; Change <span class="count">${tally.change}</span></span>` : ''}
+    </div>
+  </div>`;
+
+  releases.slice().reverse().forEach(rel => {
+    const headerClass = rel.type === 'lts' ? 'lts-header' : 'stable-header';
+    const tagClass = rel.type === 'lts' ? 'lts-tag' : 'stable-tag';
+    const tagLabel = rel.type === 'lts' ? 'LTS' : 'Stable';
+    const docUrl = viDocUrls[rel.version] || '';
+    html += `<div class="release-block">
+      <div class="release-header ${headerClass}">
+        <div>
+          <div class="ver">${escHtml(rel.label)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
+          ${docUrl ? `<a href="${docUrl}" target="_blank">View in SAS Help Center &#8599;</a>` : ''}
+          <span class="release-type-tag ${tagClass}">${tagLabel}</span>
+        </div>
+      </div>
+      <div class="items-list">`;
+    rel.items.forEach(it => {
+      html += `<div class="item">
+          <span class="item-cat cat-${it.cat}">${catLabel(it.cat)}</span>
+          <div class="item-content">
+            <div class="item-title">${escHtml(it.title)}</div>
+            <div class="item-desc">${escHtml(it.desc)}</div>
+          </div>
+        </div>`;
+    });
+    html += `</div></div>`;
+  });
+
+  document.getElementById('results').innerHTML = html;
+}
+
+function catLabel(cat) {
+  return { new: 'New', enhancement: 'Enhancement', breaking: 'Breaking', removal: 'Removal', deprecation: 'Deprecation', change: 'Change' }[cat] || cat;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+buildAll();
+rebuildDropdowns();
+</script>
+</body>
+</html>
